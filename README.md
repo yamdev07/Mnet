@@ -1,113 +1,93 @@
-# O'TO - Application de garage mobile
+# Mnet — Mise en relation Acheteurs & Vendeurs agricoles
 
-O'TO est une **application mobile Flutter** permettant aux utilisateurs de demander des services automobiles à domicile en Afrique de l’Ouest.  
-Elle gère les clients, les prestataires (garagistes), la géolocalisation, les paiements, les abonnements et les devis.
+**Mnet** est une application **mobile (Flutter)** et **web responsive** qui connecte
+directement **producteurs, coopératives et acheteurs** (grossistes, transformateurs,
+restaurateurs, particuliers) afin de fluidifier les chaînes de valeur agricoles.
 
----
-
-## 🎯 Fonctionnalités principales
-
-### Pour les **clients**
-- S’inscrire et se connecter via email/password (Firebase Auth)
-- Ajouter et gérer son véhicule
-- Consulter les services disponibles (dépannage, entretien, lavage, etc.)
-- Passer des demandes de service à domicile
-- Recevoir des notifications sur l’état de la prestation
-- Consulter son historique de services et factures
-
-### Pour les **fournisseurs / garagistes**
-- S’inscrire et se connecter
-- Recevoir les demandes de clients
-- Accepter / refuser une prestation
-- Mettre à jour le statut de la prestation
-- Suivre son planning et historique des services
+> Phase 01 — Conception. La conception technique complète est dans
+> [`docs/CONCEPTION_TECHNIQUE.md`](docs/CONCEPTION_TECHNIQUE.md).
 
 ---
 
-## 🛠 Technologies utilisées
+## 🎯 Fonctionnalités
 
-- **Flutter** : développement mobile cross-platform (iOS & Android)
-- **Firebase** :
-  - Authentification (email/password)
-  - Firestore / Realtime Database pour la gestion des données
-  - Cloud Functions pour notifications et automatisations
-- **Dart** : langage principal pour Flutter
-- **Git** : gestion de version
-- **VS Code / Android Studio** : IDE pour le développement
+### Côté vendeur (producteur / entreprise)
+- Profil producteur (localisation, cultures, saisonnalité)
+- Mise en ligne des produits (prix, quantité, unité, disponibilité)
+- Gestion de stock et de disponibilité
+- Suivi des commandes reçues
+
+### Côté acheteur
+- Recherche par culture, localisation, prix, disponibilité
+- Passage de commande directe
+- Négociation via le chat public
+- Paiement Mobile Money (MTN MoMo, Moov, Celtis) *(à venir)*
+
+### Communes aux deux profils
+- **Fil d'actualité** — le **lieu** est affiché en tête de chaque publication
+- **Géolocalisation** — trouver les producteurs proches
+- **Chat public temps réel** — ambiance marché, 24h
+- **Avis & notation** — fiabilité des vendeurs et acheteurs
+- **Notifications** — offres, commandes, livraisons
 
 ---
 
-## 📂 Structure du projet
-````
+## 🛠 Stack
+
+- **Flutter / Dart** — mobile (Android d'abord, iOS ensuite) + web responsive
+- **Backend custom** avec authentification **JWT** — voir [`backend/`](backend/)
+- **PostgreSQL + PostGIS** (géolocalisation), **Redis** (temps réel),
+  **WebSocket** (chat / fil)
+- **Mobile Money** via agrégateur (MTN MoMo, Moov, Celtis)
+
+---
+
+## 📂 Structure du code (Flutter)
+
+```
 lib/
-├── main.dart # Point d’entrée de l’application
-├── login/
-│ └── login_page.dart # Page de connexion client/fournisseur
-├── client/
-│ └── home_client.dart # Dashboard client
-├── fournisseur/
-│ └── home_fournisseur.dart # Dashboard fournisseur
-├── models/ # Modèles de données (utilisateur, véhicule, prestation)
-├── services/ # Services pour Firebase (auth, db, notifications)
-└── widgets/ # Composants réutilisables
-````
+├── main.dart            # Point d'entrée
+├── core/                # config, thème, réseau, stockage token, utils
+├── models/              # User, Product, Order, Post, ChatMessage, Review...
+├── services/            # auth, produits, fil, commandes, chat, avis, géo
+│   └── mock/            # données simulées (app fonctionnelle sans backend)
+├── views/               # écrans (auth, feed, market, chat, orders, profile, seller)
+└── widgets/             # composants réutilisables (cartes, badges, notes)
+```
+
+> `AppConfig.useMockData = true` permet de lancer l'app **sans backend** :
+> les services renvoient des données en mémoire. Passer à `false` une fois
+> l'API disponible.
 
 ---
 
 ## 🚀 Installation
 
-1. **Cloner le projet :**
 ```bash
-git clone https://github.com/ton-utilisateur/OTO-App.git
-cd OTO-App
-````
-Installer les dépendances :
-
-````bash
+git clone https://github.com/yamdev07/Mnet.git
+cd Mnet
 flutter pub get
-````
-- Configurer Firebase
-
-- Créer un projet Firebase
-
-- Ajouter Android et iOS apps
-
-- Télécharger google-services.json (Android) et GoogleService-Info.plist (iOS)
-
-- Placer les fichiers dans le dossier respectif de Flutter
-
-- Lancer l’application :
-
-````bash
 flutter run
-````
+```
+
 ---
-# 💻 Comptes de test
-Client
 
-- Email : client@test.com
+## 🗺️ Plan de construction
 
-- Mot de passe : 123456
+Voir le détail dans [`docs/CONCEPTION_TECHNIQUE.md`](docs/CONCEPTION_TECHNIQUE.md) (§10).
+
+| Lot | Contenu |
+|---|---|
+| L0 | Fondations (setup backend + squelette Flutter) |
+| L1 | Authentification (inscription tel + OTP, JWT) |
+| L2 | Catalogue (produits, stock, recherche) |
+| L3 | Fil d'actualité + géolocalisation |
+| L4 | Commande + paiement Mobile Money |
+| L5 | Chat public + avis + notifications |
+| Phase 2 | Transporteurs, micro-crédit, dashboard analytique, requêtes |
+
 ---
-# Fournisseur
 
-- Email : fournisseur@test.com
-
-- Mot de passe : 123456
----
-⚡ Roadmap / prochaines évolutions
-- Intégration des paiements en ligne (ex: FedaPay, Stripe)
-
-- Ajout de géolocalisation en temps réel pour suivre les prestataires
-
-- Gestion des abonnements et promotions
-
-- Dashboard admin pour gérer utilisateurs et prestations
-
-- Amélioration de l’UX/UI et responsive design
----
-# 📌 Licence
-Ce projet est sous licence MIT. Vous pouvez l’utiliser et le modifier librement.
----
-#  Auteur
-Yoann yamd
+## 👥 Équipe
+- Développement : Yoann (yamd) & équipe
+- Sécurité (auth, paiements, RGPD) : Yoann
