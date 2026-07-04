@@ -3,10 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:agriculture_marketplace/main.dart';
 
 void main() {
-  testWidgets('Basic UI test', (WidgetTester tester) async {
-    await tester.pumpWidget(const AgricultureMarketplace());
+  testWidgets('L\'application Mnet se lance', (WidgetTester tester) async {
+    await tester.pumpWidget(const MnetApp());
 
-    // Vérifie que l’app se lance bien
+    // Vérifie que l'app se lance et affiche l'écran de connexion.
     expect(find.byType(MaterialApp), findsOneWidget);
+    expect(find.text('Mnet'), findsWidgets);
   });
 }
