@@ -5,6 +5,7 @@ import '../../models/product.dart';
 import '../../models/post.dart';
 import '../../models/chat_message.dart';
 import '../../models/review.dart';
+import '../../models/app_notification.dart';
 
 /// Jeu de données simulées pour faire tourner l'app sans backend.
 /// Coordonnées autour de Cotonou / Bohicon (Bénin).
@@ -159,6 +160,34 @@ class MockData {
       note: 5,
       commentaire: 'Produits toujours frais, livraison à l\'heure.',
       createdAt: DateTime(2026, 6, 20),
+    ),
+  ];
+
+  static final List<AppNotification> notifications = [
+    AppNotification(
+      id: 'n1',
+      userId: 'u_ach_1',
+      type: 'offre',
+      titre: 'Nouvelle offre près de vous',
+      message: 'Ferme Awa a publié des tomates fraîches à Bohicon.',
+      createdAt: DateTime(2026, 7, 4, 8, 35),
+    ),
+    AppNotification(
+      id: 'n2',
+      userId: 'u_ach_1',
+      type: 'commande',
+      titre: 'Commande confirmée',
+      message: 'Votre commande d\'ananas a été confirmée par le vendeur.',
+      createdAt: DateTime(2026, 7, 3, 18, 0),
+    ),
+    AppNotification(
+      id: 'n3',
+      userId: 'u_ach_1',
+      type: 'livraison',
+      titre: 'Rappel de livraison',
+      message: 'Livraison prévue demain matin entre 8h et 10h.',
+      lu: true,
+      createdAt: DateTime(2026, 7, 2, 12, 0),
     ),
   ];
 }

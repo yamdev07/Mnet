@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_colors.dart';
 import '../../models/post.dart';
 import '../../services/feed_service.dart';
+import '../../services/geo_service.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/mnet_logo.dart';
+import '../../widgets/notification_bell.dart';
 import '../../widgets/post_card.dart';
 
 /// Fil d'actualité : liste des posts, chacun avec le LIEU mis en tête.
+/// Header de marque : logo Mnet + localisation + cloche de notifications.
 class FeedPage extends StatefulWidget {
   const FeedPage({super.key});
 
@@ -26,10 +31,35 @@ class _FeedPageState extends State<FeedPage> {
     await _future;
   }
 
+  String get _city {
+    final label = GeoService.instance.currentPosition.label;
+    return label.contains(',') ? label.split(',').last.trim() : label;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Fil d\'actualité')),
+      appBar: AppBar(
+        toolbarHeight: 68,
+        titleSpacing: 16,
+        title: MnetLogo(
+          subtitle: Row(
+            children: [
+              const Icon(Icons.place, size: 13, color: AppColors.accent),
+              const SizedBox(width: 2),
+              Text(
+                _city,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: const [NotificationBell(), SizedBox(width: 4)],
+      ),
       body: RefreshIndicator(
         onRefresh: _refresh,
         child: FutureBuilder<List<Post>>(

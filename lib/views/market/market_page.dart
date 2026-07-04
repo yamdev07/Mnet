@@ -3,6 +3,7 @@ import '../../core/theme/app_colors.dart';
 import '../../models/product.dart';
 import '../../services/product_service.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/notification_bell.dart';
 import '../../widgets/product_card.dart';
 import 'product_detail_page.dart';
 
@@ -46,7 +47,10 @@ class _MarketPageState extends State<MarketPage> {
   Widget build(BuildContext context) {
     final cultures = ProductService.instance.culturesDisponibles;
     return Scaffold(
-      appBar: AppBar(title: const Text('Marché')),
+      appBar: AppBar(
+        title: const Text('Marché'),
+        actions: const [NotificationBell(), SizedBox(width: 4)],
+      ),
       body: Column(
         children: [
           Padding(
