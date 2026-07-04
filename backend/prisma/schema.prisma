@@ -1,0 +1,92 @@
+// Mnet — Modèle Prisma de référence (Phase 01, conception).
+// Équivalent de backend/schema.sql. PostGIS géré via type `Unsupported`.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [postgis, uuidOssp(map: "uuid-ossp")]
+}
+
+enum UserRole {
+  producteur
+  acheteur
+  admin
+}
+
+enum ProductUnit {
+  kg
+  sac
+  unite
+  regime
+  litre
+}
+
+enum Availability {
+  disponible
+  sur_commande
+  epuise
+}
+
+enum OrderStatus {
+  en_attente
+  confirmee
+  payee
+  en_livraison
+  livree
+  annulee
+}
+
+model User {
+  id           String    @id @default(uuid())
+  role         UserRole
+  nom          String
+  telephone    String    @unique
+  email        String?   @unique
+  passwordHash String    @map("password_hash")
+  adresseTexte String?   @map("adresse_texte")
+  noteMoyenne  Decimal   @default(0) @map("note_moyenne")
+  verifie      Boolean   @default(false)
+  createdAt    DateTime  @default(now()) @map("created_at")
+  products     Product[]
+  posts        Post[]
+
+  @@map("users")
+}
+
+model Product {
+  id                 String       @id @default(uuid())
+  vendeurId          String       @map("vendeur_id")
+  vendeur            User         @relation(fields: [vendeurId], references: [id])
+  titre              String
+  typeCulture        String       @map("type_culture")
+  description        String?
+  prix               Decimal
+  unite              ProductUnit
+  quantiteDisponible Decimal      @default(0) @map("quantite_disponible")
+  disponibilite      Availability @default(disponible)
+  saisonnalite       String?
+  photos             String[]
+  actif              Boolean      @default(true)
+  createdAt          DateTime     @default(now()) @map("created_at")
+
+  @@index([typeCulture])
+  @@map("products")
+}
+
+model Post {
+  id          String   @id @default(uuid())
+  auteurId    String   @map("auteur_id")
+  auteur      User     @relation(fields: [auteurId], references: [id])
+  lieuLibelle String   @map("lieu_libelle")
+  contenu     String
+  productId   String?  @map("product_id")
+  photos      String[]
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@map("posts")
+}
