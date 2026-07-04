@@ -23,5 +23,5 @@ class GeoService {
   }
 
   double? distanceKm(GeoPoint? point) =>
-      point == null ? null : point.distanceKmTo(currentPosition);
+      point?.distanceKmTo(currentPosition);
 }

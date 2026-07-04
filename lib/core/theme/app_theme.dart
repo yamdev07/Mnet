@@ -50,7 +50,7 @@ class AppTheme {
           borderSide: const BorderSide(color: Color(0xFFE0E0E0)),
         ),
       ),
-      cardTheme: CardThemeData(
+      cardTheme: CardTheme(
         elevation: 2,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),

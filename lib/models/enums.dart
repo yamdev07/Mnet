@@ -1,5 +1,5 @@
-/// Énumérations partagées du domaine Mnet.
-/// Alignées sur le modèle de données (CONCEPTION_TECHNIQUE.md §4).
+// Énumérations partagées du domaine Mnet.
+// Alignées sur le modèle de données (CONCEPTION_TECHNIQUE.md §4).
 
 enum UserRole { producteur, acheteur, admin }
 
