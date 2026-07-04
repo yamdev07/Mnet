@@ -30,11 +30,18 @@ class AuthService {
   }
 
   /// Inscription simulée (téléphone + mot de passe + rôle).
+  ///
+  /// Pour un producteur, on collecte dès l'inscription ce qu'il produit et
+  /// veut vendre ([cultures]), sa localisation et sa saisonnalité — conforme
+  /// au cahier de charge (profil producteur).
   Future<User> register({
     required String nom,
     required String telephone,
     required String password,
     required UserRole role,
+    List<String> cultures = const [],
+    String? adresseTexte,
+    String? saisonnalite,
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 400));
     final user = User(
@@ -42,6 +49,9 @@ class AuthService {
       role: role,
       nom: nom,
       telephone: telephone,
+      cultures: cultures,
+      adresseTexte: adresseTexte,
+      saisonnalite: saisonnalite,
     );
     currentUser.value = user;
     return user;

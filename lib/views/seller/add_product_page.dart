@@ -5,8 +5,20 @@ import '../../services/auth_service.dart';
 import '../../services/product_service.dart';
 
 /// Formulaire d'ajout d'un produit (photo à venir en lot L2).
+///
+/// Peut être pré-rempli depuis le back office (ajout rapide d'une culture de
+/// la filière du producteur) via [initialCulture] / [initialUnit].
 class AddProductPage extends StatefulWidget {
-  const AddProductPage({super.key});
+  final String? initialTitre;
+  final String? initialCulture;
+  final ProductUnit? initialUnit;
+
+  const AddProductPage({
+    super.key,
+    this.initialTitre,
+    this.initialCulture,
+    this.initialUnit,
+  });
 
   @override
   State<AddProductPage> createState() => _AddProductPageState();
@@ -14,11 +26,13 @@ class AddProductPage extends StatefulWidget {
 
 class _AddProductPageState extends State<AddProductPage> {
   final _formKey = GlobalKey<FormState>();
-  final _titreCtrl = TextEditingController();
-  final _cultureCtrl = TextEditingController();
+  late final _titreCtrl =
+      TextEditingController(text: widget.initialTitre ?? widget.initialCulture);
+  late final _cultureCtrl =
+      TextEditingController(text: widget.initialCulture);
   final _prixCtrl = TextEditingController();
   final _stockCtrl = TextEditingController();
-  ProductUnit _unite = ProductUnit.kg;
+  late ProductUnit _unite = widget.initialUnit ?? ProductUnit.kg;
 
   @override
   void dispose() {

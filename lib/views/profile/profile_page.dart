@@ -82,11 +82,44 @@ class _ProfileBody extends StatelessWidget {
             title: const Text('Localisation'),
             subtitle: Text(user.adresseTexte!),
           ),
+        if (user.saisonnalite != null)
+          ListTile(
+            leading: const Icon(Icons.calendar_today_outlined),
+            title: const Text('Saisonnalité'),
+            subtitle: Text(user.saisonnalite!),
+          ),
         if (user.isProducteur) ...[
+          if (user.cultures.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Ce que je vends',
+                    style: TextStyle(
+                        fontWeight: FontWeight.w700, fontSize: 15),
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: user.cultures
+                        .map((c) => Chip(
+                              label: Text(c),
+                              backgroundColor: AppColors.primaryLight,
+                              side: BorderSide.none,
+                            ))
+                        .toList(),
+                  ),
+                ],
+              ),
+            ),
           const Divider(),
           ListTile(
             leading: const Icon(Icons.storefront, color: AppColors.primary),
-            title: const Text('Mes produits'),
+            title: const Text('Espace vendeur'),
+            subtitle: const Text('Back office adapté à votre filière'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.push(
               context,
