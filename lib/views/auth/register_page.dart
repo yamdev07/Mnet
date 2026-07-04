@@ -26,26 +26,21 @@ class _RegisterPageState extends State<RegisterPage> {
     super.dispose();
   }
 
-  void _submit() {
-    // L'inscription réelle se fera après vérification OTP du téléphone.
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => OtpPage(
-          onVerified: () async {
-            await AuthService.instance.register(
-              nom: _nomCtrl.text.trim(),
-              telephone: _telCtrl.text.trim(),
-              password: _passCtrl.text,
-              role: _role,
-            );
-            if (mounted) {
-              Navigator.of(context).popUntil((r) => r.isFirst);
-            }
-          },
-        ),
-      ),
+  Future<void> _submit() async {
+    // Le téléphone est vérifié par OTP avant de créer réellement le compte.
+    final navigator = Navigator.of(context);
+    final verified = await navigator.push<bool>(
+      MaterialPageRoute(builder: (_) => const OtpPage()),
     );
+    if (verified != true) return;
+    await AuthService.instance.register(
+      nom: _nomCtrl.text.trim(),
+      telephone: _telCtrl.text.trim(),
+      password: _passCtrl.text,
+      role: _role,
+    );
+    // Compte créé et connecté : on referme l'inscription en signalant le succès.
+    if (navigator.canPop()) navigator.pop(true);
   }
 
   @override

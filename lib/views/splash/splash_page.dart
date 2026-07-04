@@ -1,29 +1,32 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
-import '../../services/auth_service.dart';
-import '../auth/login_page.dart';
 import '../shell/main_shell.dart';
 
-/// Point d'entrée : décide d'afficher l'app ou l'écran de connexion selon
-/// qu'une session existe (rôle d'un futur `AuthGate` branché sur le JWT).
-class SplashPage extends StatelessWidget {
+/// Écran de démarrage : affiche le logo, puis ouvre directement la marketplace.
+/// L'utilisateur n'a PAS besoin de compte pour parcourir l'application ;
+/// la connexion n'est demandée qu'au moment d'un achat (voir auth_guard).
+class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return ValueListenableBuilder(
-      valueListenable: AuthService.instance.currentUser,
-      builder: (context, user, _) {
-        if (user == null) return const LoginPage();
-        return const MainShell();
-      },
-    );
-  }
+  State<SplashPage> createState() => _SplashPageState();
 }
 
-/// Écran d'accroche visuel (logo), réutilisable au démarrage.
-class SplashLogo extends StatelessWidget {
-  const SplashLogo({super.key});
+class _SplashPageState extends State<SplashPage> {
+  @override
+  void initState() {
+    super.initState();
+    _openHome();
+  }
+
+  Future<void> _openHome() async {
+    await Future<void>.delayed(const Duration(milliseconds: 1600));
+    if (!mounted) return;
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => const MainShell()),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -33,15 +36,20 @@ class SplashLogo extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.agriculture, size: 72, color: Colors.white),
-            SizedBox(height: 12),
+            Icon(Icons.agriculture, size: 84, color: Colors.white),
+            SizedBox(height: 16),
             Text(
               'Mnet',
               style: TextStyle(
                 color: Colors.white,
-                fontSize: 32,
+                fontSize: 34,
                 fontWeight: FontWeight.bold,
               ),
+            ),
+            SizedBox(height: 8),
+            Text(
+              'Producteurs & acheteurs, en direct',
+              style: TextStyle(color: Colors.white70),
             ),
           ],
         ),

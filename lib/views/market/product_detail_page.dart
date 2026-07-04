@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/utils/auth_guard.dart';
 import '../../models/enums.dart';
 import '../../models/product.dart';
 import '../../services/auth_service.dart';
@@ -15,6 +16,8 @@ class ProductDetailPage extends StatelessWidget {
   const ProductDetailPage({super.key, required this.product});
 
   Future<void> _order(BuildContext context) async {
+    // L'achat exige un compte : on ouvre la connexion si nécessaire.
+    if (!await ensureLoggedIn(context)) return;
     final user = AuthService.instance.currentUser.value;
     if (user == null) return;
     await OrderService.instance.placeOrder(

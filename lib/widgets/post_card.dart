@@ -64,12 +64,12 @@ class PostCard extends StatelessWidget {
               Text(post.contenu),
               if (post.productId != null) ...[
                 const SizedBox(height: 10),
-                Row(
+                const Row(
                   children: [
-                    const Icon(Icons.shopping_basket_outlined,
+                    Icon(Icons.shopping_basket_outlined,
                         size: 16, color: AppColors.primary),
-                    const SizedBox(width: 4),
-                    const Text(
+                    SizedBox(width: 4),
+                    Text(
                       'Voir le produit associé',
                       style: TextStyle(
                         color: AppColors.primary,

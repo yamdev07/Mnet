@@ -18,7 +18,7 @@ class MockData {
   static const porto = GeoPoint(
       latitude: 6.4969, longitude: 2.6289, label: 'Porto-Novo');
 
-  static final producteur = User(
+  static const producteur = User(
     id: 'u_prod_1',
     role: UserRole.producteur,
     nom: 'Ferme Awa',
@@ -31,7 +31,7 @@ class MockData {
     verifie: true,
   );
 
-  static final acheteur = User(
+  static const acheteur = User(
     id: 'u_ach_1',
     role: UserRole.acheteur,
     nom: 'Restaurant Le Baobab',
@@ -57,7 +57,7 @@ class MockData {
   ];
 
   static final List<Product> products = [
-    Product(
+    const Product(
       id: 'p1',
       vendeurId: 'u_prod_1',
       vendeurNom: 'Ferme Awa',
@@ -70,7 +70,7 @@ class MockData {
       localisation: MockData.bohicon,
       saisonnalite: 'Nov - Mars',
     ),
-    Product(
+    const Product(
       id: 'p2',
       vendeurId: 'u_prod_1',
       vendeurNom: 'Ferme Awa',
@@ -81,7 +81,7 @@ class MockData {
       quantiteDisponible: 30,
       localisation: MockData.bohicon,
     ),
-    Product(
+    const Product(
       id: 'p3',
       vendeurId: 'u_prod_2',
       vendeurNom: 'Coopérative Yovo',
@@ -93,7 +93,7 @@ class MockData {
       localisation: MockData.porto,
       disponibilite: Availability.disponible,
     ),
-    Product(
+    const Product(
       id: 'p4',
       vendeurId: 'u_prod_2',
       vendeurNom: 'Coopérative Yovo',

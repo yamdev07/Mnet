@@ -3,10 +3,9 @@ import '../../core/theme/app_colors.dart';
 
 /// Vérification du téléphone par code OTP (SMS).
 /// Ici simulée : n'importe quel code à 4 chiffres est accepté.
+/// Renvoie `true` à l'écran appelant une fois le code validé.
 class OtpPage extends StatefulWidget {
-  final Future<void> Function() onVerified;
-
-  const OtpPage({super.key, required this.onVerified});
+  const OtpPage({super.key});
 
   @override
   State<OtpPage> createState() => _OtpPageState();
@@ -48,7 +47,7 @@ class _OtpPageState extends State<OtpPage> {
             ),
             const SizedBox(height: 12),
             ElevatedButton(
-              onPressed: () => widget.onVerified(),
+              onPressed: () => Navigator.pop(context, true),
               child: const Text('Valider'),
             ),
           ],

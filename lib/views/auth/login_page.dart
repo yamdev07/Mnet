@@ -33,7 +33,10 @@ class _LoginPageState extends State<LoginPage> {
       password: _passCtrl.text,
       role: _role,
     );
-    // La navigation est gérée par le SplashPage (ValueListenableBuilder).
+    if (!mounted) return;
+    // La connexion est un « portail » : on rend la main à l'écran appelant
+    // en signalant le succès.
+    if (Navigator.canPop(context)) Navigator.pop(context, true);
   }
 
   @override
@@ -114,10 +117,14 @@ class _LoginPageState extends State<LoginPage> {
               ),
               const SizedBox(height: 12),
               TextButton(
-                onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const RegisterPage()),
-                ),
+                onPressed: () async {
+                  final navigator = Navigator.of(context);
+                  final ok = await navigator.push<bool>(
+                    MaterialPageRoute(builder: (_) => const RegisterPage()),
+                  );
+                  // Si l'inscription a réussi, on referme aussi la connexion.
+                  if (ok == true && navigator.canPop()) navigator.pop(true);
+                },
                 child: const Text('Créer un compte'),
               ),
             ],
