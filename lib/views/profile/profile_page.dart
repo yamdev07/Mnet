@@ -6,6 +6,7 @@ import '../../services/auth_service.dart';
 import '../../widgets/login_prompt.dart';
 import '../../widgets/rating_stars.dart';
 import '../seller/seller_products_page.dart';
+import 'edit_profile_page.dart';
 
 /// Profil de l'utilisateur. Réservé aux comptes connectés : un visiteur
 /// se voit proposer (sans obligation) de se connecter ou créer un compte.
@@ -21,11 +22,22 @@ class ProfilePage extends StatelessWidget {
           appBar: AppBar(
             title: const Text('Profil'),
             actions: [
-              if (user != null)
+              if (user != null) ...[
+                IconButton(
+                  icon: const Icon(Icons.edit_outlined),
+                  tooltip: 'Modifier le profil',
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (_) => EditProfilePage(user: user)),
+                  ),
+                ),
                 IconButton(
                   icon: const Icon(Icons.logout),
+                  tooltip: 'Se déconnecter',
                   onPressed: AuthService.instance.logout,
                 ),
+              ],
             ],
           ),
           body: user == null
@@ -50,16 +62,39 @@ class _ProfileBody extends StatelessWidget {
     return ListView(
       children: [
         const SizedBox(height: 20),
-        const CircleAvatar(
-          radius: 40,
-          backgroundColor: AppColors.primaryLight,
-          child: Icon(Icons.person, size: 44, color: AppColors.primary),
+        Center(
+          child: CircleAvatar(
+            radius: 42,
+            backgroundColor: AppColors.primaryLight,
+            child: Text(
+              _initials(user.nom),
+              style: const TextStyle(
+                fontSize: 28,
+                fontWeight: FontWeight.w800,
+                color: AppColors.primaryDark,
+              ),
+            ),
+          ),
         ),
         const SizedBox(height: 12),
         Center(
-          child: Text(
-            user.nom,
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(
+                child: Text(
+                  user.nom,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                      fontSize: 20, fontWeight: FontWeight.bold),
+                ),
+              ),
+              if (user.verifie) ...[
+                const SizedBox(width: 6),
+                const Icon(Icons.verified,
+                    size: 20, color: AppColors.primary),
+              ],
+            ],
           ),
         ),
         Center(
@@ -129,5 +164,12 @@ class _ProfileBody extends StatelessWidget {
         ],
       ],
     );
+  }
+
+  static String _initials(String name) {
+    final parts = name.trim().split(RegExp(r'\s+'));
+    if (parts.isEmpty || parts.first.isEmpty) return '?';
+    if (parts.length == 1) return parts.first[0].toUpperCase();
+    return (parts[0][0] + parts[1][0]).toUpperCase();
   }
 }

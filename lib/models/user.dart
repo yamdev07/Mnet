@@ -35,6 +35,31 @@ class User {
 
   bool get isProducteur => role == UserRole.producteur;
 
+  User copyWith({
+    String? nom,
+    String? telephone,
+    String? email,
+    GeoPoint? localisation,
+    String? adresseTexte,
+    List<String>? cultures,
+    String? saisonnalite,
+    double? noteMoyenne,
+    bool? verifie,
+  }) =>
+      User(
+        id: id,
+        role: role,
+        nom: nom ?? this.nom,
+        telephone: telephone ?? this.telephone,
+        email: email ?? this.email,
+        localisation: localisation ?? this.localisation,
+        adresseTexte: adresseTexte ?? this.adresseTexte,
+        cultures: cultures ?? this.cultures,
+        saisonnalite: saisonnalite ?? this.saisonnalite,
+        noteMoyenne: noteMoyenne ?? this.noteMoyenne,
+        verifie: verifie ?? this.verifie,
+      );
+
   factory User.fromJson(Map<String, dynamic> json) => User(
         id: json['id'] as String,
         role: UserRoleX.fromApi(json['role'] as String),

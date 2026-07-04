@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../models/enums.dart';
 import '../models/user.dart';
 import 'mock/mock_data.dart';
@@ -6,14 +8,37 @@ import 'mock/mock_data.dart';
 /// Gère la session utilisateur. Expose l'utilisateur courant via un
 /// [ValueNotifier] pour que l'UI se reconstruise à la connexion/déconnexion.
 ///
-/// Implémentation actuelle : simulée (lot L1 branchera /auth/* sur l'API JWT).
+/// Le profil est persisté localement (survit à un rechargement de page) en
+/// attendant l'API JWT du lot L1.
 class AuthService {
   AuthService._();
   static final AuthService instance = AuthService._();
 
   final ValueNotifier<User?> currentUser = ValueNotifier<User?>(null);
+  static const _kUser = 'mnet_current_user';
 
   bool get isLoggedIn => currentUser.value != null;
+
+  /// Recharge la session persistée (à appeler au démarrage).
+  Future<void> restore() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_kUser);
+      if (raw != null) {
+        currentUser.value =
+            User.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+      }
+    } catch (_) {
+      // session illisible : on démarre déconnecté
+    }
+  }
+
+  Future<void> _persist(User user) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_kUser, jsonEncode(user.toJson()));
+    } catch (_) {}
+  }
 
   /// Connexion simulée : renvoie un compte de démonstration selon le rôle.
   Future<User> login({
@@ -26,6 +51,7 @@ class AuthService {
         ? MockData.producteur
         : MockData.acheteur;
     currentUser.value = user;
+    await _persist(user);
     return user;
   }
 
@@ -54,8 +80,36 @@ class AuthService {
       saisonnalite: saisonnalite,
     );
     currentUser.value = user;
+    await _persist(user);
     return user;
   }
 
-  void logout() => currentUser.value = null;
+  /// Met à jour le profil de l'utilisateur connecté.
+  Future<void> updateProfile({
+    required String nom,
+    required String telephone,
+    String? adresseTexte,
+    List<String>? cultures,
+    String? saisonnalite,
+  }) async {
+    final current = currentUser.value;
+    if (current == null) return;
+    final updated = current.copyWith(
+      nom: nom,
+      telephone: telephone,
+      adresseTexte: adresseTexte,
+      cultures: cultures,
+      saisonnalite: saisonnalite,
+    );
+    currentUser.value = updated;
+    await _persist(updated);
+  }
+
+  Future<void> logout() async {
+    currentUser.value = null;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_kUser);
+    } catch (_) {}
+  }
 }

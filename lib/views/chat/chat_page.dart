@@ -18,6 +18,13 @@ class _ChatPageState extends State<ChatPage> {
   static const _salon = 'general';
 
   @override
+  void initState() {
+    super.initState();
+    // Rejoint le relais WebSocket du marché (temps réel, partagé).
+    ChatService.instance.ensureConnected();
+  }
+
+  @override
   void dispose() {
     _ctrl.dispose();
     super.dispose();
@@ -40,7 +47,34 @@ class _ChatPageState extends State<ChatPage> {
   Widget build(BuildContext context) {
     final myId = AuthService.instance.currentUser.value?.id;
     return Scaffold(
-      appBar: AppBar(title: const Text('Chat public · Marché')),
+      appBar: AppBar(
+        title: ValueListenableBuilder<bool>(
+          valueListenable: ChatService.instance.connected,
+          builder: (context, online, _) => Row(
+            children: [
+              const Text('Chat public'),
+              const SizedBox(width: 8),
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: online ? AppColors.success : AppColors.textFaint,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 4),
+              Text(
+                online ? 'en ligne' : 'hors ligne',
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
       body: Column(
         children: [
           Expanded(
