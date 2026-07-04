@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import '../core/theme/app_colors.dart';
 
-/// État vide générique (aucun produit, aucune commande…).
+/// État vide générique (aucun produit, aucune commande…), avec l'icône posée
+/// dans un cercle doux pour un rendu plus soigné.
 class EmptyState extends StatelessWidget {
   final IconData icon;
   final String message;
@@ -16,12 +17,23 @@ class EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 56, color: AppColors.textSecondary),
-            const SizedBox(height: 12),
+            Container(
+              width: 84,
+              height: 84,
+              decoration: const BoxDecoration(
+                color: AppColors.primaryLight,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, size: 38, color: AppColors.primary),
+            ),
+            const SizedBox(height: 16),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.textSecondary),
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                height: 1.4,
+              ),
             ),
           ],
         ),

@@ -39,9 +39,15 @@ class ProductDetailPage extends StatelessWidget {
       body: ListView(
         children: [
           Container(
-            height: 180,
-            color: AppColors.primaryLight,
-            child: const Icon(Icons.eco, size: 80, color: AppColors.primary),
+            height: 200,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [AppColors.primaryLight, Color(0xFFF0FDF4)],
+              ),
+            ),
+            child: const Icon(Icons.eco, size: 84, color: AppColors.primary),
           ),
           Padding(
             padding: const EdgeInsets.all(20),

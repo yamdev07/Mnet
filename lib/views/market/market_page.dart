@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_colors.dart';
 import '../../models/product.dart';
 import '../../services/product_service.dart';
 import '../../widgets/empty_state.dart';
@@ -16,6 +17,7 @@ class MarketPage extends StatefulWidget {
 class _MarketPageState extends State<MarketPage> {
   final _searchCtrl = TextEditingController();
   bool _disponibleUniquement = false;
+  String? _culture;
   late Future<List<Product>> _future;
 
   @override
@@ -34,6 +36,7 @@ class _MarketPageState extends State<MarketPage> {
     setState(() {
       _future = ProductService.instance.search(
         query: _searchCtrl.text,
+        typeCulture: _culture,
         disponibleUniquement: _disponibleUniquement,
       );
     });
@@ -41,34 +44,63 @@ class _MarketPageState extends State<MarketPage> {
 
   @override
   Widget build(BuildContext context) {
+    final cultures = ProductService.instance.culturesDisponibles;
     return Scaffold(
       appBar: AppBar(title: const Text('Marché')),
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
             child: TextField(
               controller: _searchCtrl,
-              onSubmitted: (_) => _runSearch(),
-              decoration: InputDecoration(
+              onChanged: (_) => _runSearch(),
+              decoration: const InputDecoration(
                 hintText: 'Rechercher un produit, une culture…',
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: IconButton(
-                  icon: const Icon(Icons.tune),
-                  onPressed: _runSearch,
-                ),
+                prefixIcon: Icon(Icons.search, color: AppColors.textFaint),
               ),
             ),
           ),
-          SwitchListTile(
-            dense: true,
-            title: const Text('Disponibles uniquement'),
-            value: _disponibleUniquement,
-            onChanged: (v) {
-              setState(() => _disponibleUniquement = v);
-              _runSearch();
-            },
+          SizedBox(
+            height: 40,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              children: [
+                FilterChip(
+                  label: const Text('Disponibles'),
+                  selected: _disponibleUniquement,
+                  showCheckmark: false,
+                  avatar: Icon(
+                    Icons.check_circle_outline,
+                    size: 18,
+                    color: _disponibleUniquement
+                        ? AppColors.primaryDark
+                        : AppColors.textSecondary,
+                  ),
+                  selectedColor: AppColors.primaryLight,
+                  onSelected: (v) {
+                    _disponibleUniquement = v;
+                    _runSearch();
+                  },
+                ),
+                const SizedBox(width: 8),
+                for (final c in cultures) ...[
+                  FilterChip(
+                    label: Text(c),
+                    selected: _culture == c,
+                    showCheckmark: false,
+                    selectedColor: AppColors.primaryLight,
+                    onSelected: (v) {
+                      _culture = v ? c : null;
+                      _runSearch();
+                    },
+                  ),
+                  const SizedBox(width: 8),
+                ],
+              ],
+            ),
           ),
+          const SizedBox(height: 8),
           Expanded(
             child: FutureBuilder<List<Product>>(
               future: _future,
@@ -80,15 +112,15 @@ class _MarketPageState extends State<MarketPage> {
                 if (products.isEmpty) {
                   return const EmptyState(
                     icon: Icons.search_off,
-                    message: 'Aucun produit ne correspond.',
+                    message: 'Aucun produit ne correspond à votre recherche.',
                   );
                 }
                 return GridView.builder(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                   gridDelegate:
                       const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
-                    childAspectRatio: 0.72,
+                    childAspectRatio: 0.70,
                     crossAxisSpacing: 12,
                     mainAxisSpacing: 12,
                   ),

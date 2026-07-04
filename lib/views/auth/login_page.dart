@@ -49,19 +49,31 @@ class _LoginPageState extends State<LoginPage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SizedBox(height: 24),
-              const Icon(Icons.agriculture,
-                  size: 64, color: AppColors.primary),
-              const SizedBox(height: 8),
+              Center(
+                child: Container(
+                  width: 76,
+                  height: 76,
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryLight,
+                    borderRadius: BorderRadius.circular(22),
+                  ),
+                  child: const Icon(Icons.agriculture,
+                      size: 40, color: AppColors.primaryDark),
+                ),
+              ),
+              const SizedBox(height: 14),
               const Center(
                 child: Text(
                   'Mnet',
                   style: TextStyle(
-                    fontSize: 30,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.primary,
+                    fontSize: 28,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textPrimary,
+                    letterSpacing: -0.5,
                   ),
                 ),
               ),
+              const SizedBox(height: 2),
               const Center(
                 child: Text(
                   'Producteurs & acheteurs, en direct',
