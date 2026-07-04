@@ -1,22 +1,27 @@
 import 'package:flutter/material.dart';
-import 'views/auth/login_page.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'core/config/app_config.dart';
+import 'core/theme/app_theme.dart';
+import 'views/splash/splash_page.dart';
 
-void main() {
-  runApp(const AgricultureMarketplace());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Initialise les données de locale pour le formatage des dates en français.
+  await initializeDateFormatting('fr_FR', null);
+  runApp(const MnetApp());
 }
 
-class AgricultureMarketplace extends StatelessWidget {
-  const AgricultureMarketplace({super.key});
+/// Application Mnet — mise en relation acheteurs & vendeurs agricoles.
+class MnetApp extends StatelessWidget {
+  const MnetApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Marketplace Agricole',
+      title: AppConfig.appName,
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        primarySwatch: Colors.green,
-      ),
-      home: const LoginPage(),
+      theme: AppTheme.light,
+      home: const SplashPage(),
     );
   }
 }
