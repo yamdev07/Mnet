@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
-import '../client/home_client.dart';
-import '../fournisseur/home_fournisseur.dart';
+import '../../core/theme/app_colors.dart';
+import '../../models/enums.dart';
+import '../../services/auth_service.dart';
+import 'register_page.dart';
 
+/// Connexion par téléphone + mot de passe, avec choix du rôle.
+/// (Le rôle « fournisseur » du prototype devient « producteur ».)
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
 
@@ -10,59 +14,114 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  final emailCtrl = TextEditingController();
-  final passCtrl = TextEditingController();
-  String role = "client";
+  final _telCtrl = TextEditingController();
+  final _passCtrl = TextEditingController();
+  UserRole _role = UserRole.acheteur;
+  bool _loading = false;
+
+  @override
+  void dispose() {
+    _telCtrl.dispose();
+    _passCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    setState(() => _loading = true);
+    await AuthService.instance.login(
+      telephone: _telCtrl.text.trim(),
+      password: _passCtrl.text,
+      role: _role,
+    );
+    // La navigation est gérée par le SplashPage (ValueListenableBuilder).
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Connexion")),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            DropdownButton<String>(
-              value: role,
-              items: const [
-                DropdownMenuItem(value: "client", child: Text("Client")),
-                DropdownMenuItem(value: "fournisseur", child: Text("Fournisseur")),
-              ],
-              onChanged: (value) {
-                setState(() => role = value!);
-              },
-            ),
-
-            TextField(
-              controller: emailCtrl,
-              decoration: const InputDecoration(labelText: "Email"),
-            ),
-
-            TextField(
-              controller: passCtrl,
-              obscureText: true,
-              decoration: const InputDecoration(labelText: "Mot de passe"),
-            ),
-
-            const SizedBox(height: 20),
-
-            ElevatedButton(
-              onPressed: () {
-                if (role == "client") {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const HomeClient()),
-                  );
-                } else {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const HomeFournisseur()),
-                  );
-                }
-              },
-              child: const Text("Se connecter"),
-            )
-          ],
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SizedBox(height: 24),
+              const Icon(Icons.agriculture,
+                  size: 64, color: AppColors.primary),
+              const SizedBox(height: 8),
+              const Center(
+                child: Text(
+                  'Mnet',
+                  style: TextStyle(
+                    fontSize: 30,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ),
+              const Center(
+                child: Text(
+                  'Producteurs & acheteurs, en direct',
+                  style: TextStyle(color: AppColors.textSecondary),
+                ),
+              ),
+              const SizedBox(height: 32),
+              SegmentedButton<UserRole>(
+                segments: const [
+                  ButtonSegment(
+                    value: UserRole.acheteur,
+                    label: Text('Acheteur'),
+                    icon: Icon(Icons.shopping_basket),
+                  ),
+                  ButtonSegment(
+                    value: UserRole.producteur,
+                    label: Text('Producteur'),
+                    icon: Icon(Icons.agriculture),
+                  ),
+                ],
+                selected: {_role},
+                onSelectionChanged: (s) => setState(() => _role = s.first),
+              ),
+              const SizedBox(height: 20),
+              TextField(
+                controller: _telCtrl,
+                keyboardType: TextInputType.phone,
+                decoration: const InputDecoration(
+                  labelText: 'Téléphone',
+                  prefixIcon: Icon(Icons.phone),
+                ),
+              ),
+              const SizedBox(height: 14),
+              TextField(
+                controller: _passCtrl,
+                obscureText: true,
+                decoration: const InputDecoration(
+                  labelText: 'Mot de passe',
+                  prefixIcon: Icon(Icons.lock),
+                ),
+              ),
+              const SizedBox(height: 24),
+              ElevatedButton(
+                onPressed: _loading ? null : _submit,
+                child: _loading
+                    ? const SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(
+                            strokeWidth: 2, color: Colors.white),
+                      )
+                    : const Text('Se connecter'),
+              ),
+              const SizedBox(height: 12),
+              TextButton(
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const RegisterPage()),
+                ),
+                child: const Text('Créer un compte'),
+              ),
+            ],
+          ),
         ),
       ),
     );
