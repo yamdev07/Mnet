@@ -8,8 +8,8 @@ class AppConfig {
 
   static const String appName = 'Mnet';
 
-  /// Tant que le backend n'est pas prêt, on travaille sur des données simulées.
-  static const bool useMockData = true;
+  /// Le backend réel (backend_server/) est branché : plus de données simulées.
+  static const bool useMockData = false;
 
   /// URL de base de l'API custom (voir docs/CONCEPTION_TECHNIQUE.md §5).
   static const String apiBaseUrl = 'https://api.mnet.local/api/v1';

@@ -50,6 +50,10 @@ dependencies:
   # Persistance locale du profil (fonctionne sur web via localStorage).
   shared_preferences: ^2.2.2
 
+  # Backend (backend_server/) : base SQLite + JWT (HMAC-SHA256).
+  sqlite3: ^2.4.0
+  crypto: ^3.0.3
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

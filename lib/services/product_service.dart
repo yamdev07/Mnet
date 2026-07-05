@@ -1,60 +1,71 @@
-import '../models/enums.dart';
+import '../core/network/api_client.dart';
+import '../core/network/api_endpoints.dart';
 import '../models/product.dart';
-import 'mock/mock_data.dart';
 
-/// Accès au catalogue : recherche, filtres, gestion des offres d'un vendeur.
-/// Implémentation simulée ; branchera `GET/POST /products` en lot L2.
+/// Catalogue, branché sur le backend réel (`/products`).
 class ProductService {
   ProductService._();
   static final ProductService instance = ProductService._();
 
-  final List<Product> _products = [...MockData.products];
+  List<String> _cultures = [];
 
-  /// Recherche filtrée (type de culture, prix max, disponibilité).
+  /// Cultures rencontrées lors de la dernière recherche (pour les filtres).
+  List<String> get culturesDisponibles => _cultures;
+
   Future<List<Product>> search({
     String? query,
     String? typeCulture,
     double? prixMax,
     bool disponibleUniquement = false,
   }) async {
-    await Future<void>.delayed(const Duration(milliseconds: 300));
-    return _products.where((p) {
-      if (query != null && query.isNotEmpty) {
-        final q = query.toLowerCase();
-        if (!p.titre.toLowerCase().contains(q) &&
-            !p.typeCulture.toLowerCase().contains(q)) {
-          return false;
-        }
-      }
-      if (typeCulture != null && p.typeCulture != typeCulture) return false;
-      if (prixMax != null && p.prix > prixMax) return false;
-      if (disponibleUniquement &&
-          p.disponibilite != Availability.disponible) {
-        return false;
-      }
-      return true;
-    }).toList();
+    final res = await ApiClient.instance.dio.get(
+      ApiEndpoints.products,
+      queryParameters: {
+        if (query != null && query.isNotEmpty) 'query': query,
+        if (typeCulture != null) 'type': typeCulture,
+        if (disponibleUniquement) 'dispo': 'true',
+      },
+    );
+    final list = (res.data['products'] as List)
+        .map((e) => Product.fromJson(e as Map<String, dynamic>))
+        .toList();
+    _cultures = list.map((p) => p.typeCulture).toSet().toList()..sort();
+    if (prixMax != null) {
+      return list.where((p) => p.prix <= prixMax).toList();
+    }
+    return list;
   }
 
-  /// Offres publiées par un vendeur donné.
   Future<List<Product>> byVendeur(String vendeurId) async {
-    await Future<void>.delayed(const Duration(milliseconds: 200));
-    return _products.where((p) => p.vendeurId == vendeurId).toList();
+    final res = await ApiClient.instance.dio.get(
+      ApiEndpoints.products,
+      queryParameters: {'vendeur': vendeurId},
+    );
+    return (res.data['products'] as List)
+        .map((e) => Product.fromJson(e as Map<String, dynamic>))
+        .toList();
   }
 
-  /// Ajoute une offre localement (sera un POST /products).
   Future<Product> create(Product product) async {
-    await Future<void>.delayed(const Duration(milliseconds: 300));
-    _products.insert(0, product);
-    return product;
+    final res = await ApiClient.instance.dio.post(
+      ApiEndpoints.products,
+      data: {
+        'titre': product.titre,
+        'type_culture': product.typeCulture,
+        'description': product.description,
+        'prix': product.prix,
+        'unite': product.unite.name,
+        'quantite_disponible': product.quantiteDisponible,
+        'disponibilite': product.disponibilite.name,
+        'saisonnalite': product.saisonnalite,
+        'localisation': product.localisation?.toJson(),
+        'photos': product.photos,
+      },
+    );
+    return Product.fromJson(res.data as Map<String, dynamic>);
   }
 
-  /// Supprime une offre.
   Future<void> delete(String id) async {
-    _products.removeWhere((p) => p.id == id);
+    await ApiClient.instance.dio.delete(ApiEndpoints.product(id));
   }
-
-  /// Liste des types de cultures disponibles (pour les filtres).
-  List<String> get culturesDisponibles =>
-      _products.map((p) => p.typeCulture).toSet().toList()..sort();
 }

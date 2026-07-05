@@ -28,15 +28,21 @@ class _LoginPageState extends State<LoginPage> {
 
   Future<void> _submit() async {
     setState(() => _loading = true);
-    await AuthService.instance.login(
-      telephone: _telCtrl.text.trim(),
-      password: _passCtrl.text,
-      role: _role,
-    );
-    if (!mounted) return;
-    // La connexion est un « portail » : on rend la main à l'écran appelant
-    // en signalant le succès.
-    if (Navigator.canPop(context)) Navigator.pop(context, true);
+    try {
+      await AuthService.instance.login(
+        telephone: _telCtrl.text.trim(),
+        password: _passCtrl.text,
+        role: _role,
+      );
+      if (!mounted) return;
+      // La connexion est un « portail » : on rend la main à l'écran appelant.
+      if (Navigator.canPop(context)) Navigator.pop(context, true);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _loading = false);
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Identifiants invalides ou serveur indisponible.')));
+    }
   }
 
   @override

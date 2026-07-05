@@ -1,63 +1,41 @@
-import '../models/enums.dart';
+import '../core/network/api_client.dart';
+import '../core/network/api_endpoints.dart';
 import '../models/order.dart';
-import '../models/order_item.dart';
 import '../models/product.dart';
 
-/// Gestion des commandes côté acheteur et vendeur.
-/// Branchera `POST /orders`, `GET /orders`, `PATCH /orders/:id/status` (lot L4).
+/// Commandes, branchées sur le backend réel (`/orders`).
+/// Le serveur renvoie les commandes où l'utilisateur est acheteur OU vendeur ;
+/// on filtre selon le rôle via [forAcheteur] / [forVendeur].
 class OrderService {
   OrderService._();
   static final OrderService instance = OrderService._();
 
-  final List<Order> _orders = [];
-
-  /// Passe une commande d'un produit pour une quantité donnée.
   Future<Order> placeOrder({
     required String acheteurId,
     required Product product,
     required double quantite,
   }) async {
-    await Future<void>.delayed(const Duration(milliseconds: 300));
-    final order = Order(
-      id: 'o_${DateTime.now().microsecondsSinceEpoch}',
-      acheteurId: acheteurId,
-      vendeurId: product.vendeurId,
-      vendeurNom: product.vendeurNom,
-      lignes: [
-        OrderItem(
-          productId: product.id,
-          titre: product.titre,
-          quantite: quantite,
-          unite: product.unite.label,
-          prixUnitaire: product.prix,
-        ),
-      ],
-      createdAt: DateTime.now(),
+    final res = await ApiClient.instance.dio.post(
+      ApiEndpoints.orders,
+      data: {'product_id': product.id, 'quantite': quantite},
     );
-    _orders.insert(0, order);
-    return order;
+    return Order.fromJson(res.data as Map<String, dynamic>);
   }
 
-  /// Commandes d'un acheteur.
-  Future<List<Order>> forAcheteur(String acheteurId) async =>
-      _orders.where((o) => o.acheteurId == acheteurId).toList();
+  Future<List<Order>> _mine() async {
+    final res = await ApiClient.instance.dio.get(ApiEndpoints.orders);
+    return (res.data['orders'] as List)
+        .map((e) => Order.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
 
-  /// Commandes reçues par un vendeur.
-  Future<List<Order>> forVendeur(String vendeurId) async =>
-      _orders.where((o) => o.vendeurId == vendeurId).toList();
+  Future<List<Order>> forAcheteur(String acheteurId) async {
+    final all = await _mine();
+    return all.where((o) => o.acheteurId == acheteurId).toList();
+  }
 
-  Future<void> updateStatus(String orderId, OrderStatus statut) async {
-    final index = _orders.indexWhere((o) => o.id == orderId);
-    if (index == -1) return;
-    final o = _orders[index];
-    _orders[index] = Order(
-      id: o.id,
-      acheteurId: o.acheteurId,
-      vendeurId: o.vendeurId,
-      vendeurNom: o.vendeurNom,
-      lignes: o.lignes,
-      statut: statut,
-      createdAt: o.createdAt,
-    );
+  Future<List<Order>> forVendeur(String vendeurId) async {
+    final all = await _mine();
+    return all.where((o) => o.vendeurId == vendeurId).toList();
   }
 }

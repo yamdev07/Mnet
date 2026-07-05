@@ -1,25 +1,32 @@
+import '../core/network/api_client.dart';
+import '../core/network/api_endpoints.dart';
 import '../models/post.dart';
-import 'mock/mock_data.dart';
 
-/// Fil d'actualité. Les posts sont triés du plus récent au plus ancien ;
-/// l'UI met le LIEU en tête de chaque post (règle métier du cahier de charge).
-/// Branchera `GET/POST /feed` (+ WebSocket `feed:new`) en lot L3.
+/// Fil d'actualité, branché sur le backend réel (`/feed`).
+/// Les posts sont triés côté serveur (plus récent d'abord) ; l'UI met le LIEU
+/// en tête de chaque post (règle métier du cahier de charge).
 class FeedService {
   FeedService._();
   static final FeedService instance = FeedService._();
 
-  final List<Post> _posts = [...MockData.posts];
-
   Future<List<Post>> feed() async {
-    await Future<void>.delayed(const Duration(milliseconds: 300));
-    final sorted = [..._posts]
-      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-    return sorted;
+    final res = await ApiClient.instance.dio.get(ApiEndpoints.feed);
+    return (res.data['posts'] as List)
+        .map((e) => Post.fromJson(e as Map<String, dynamic>))
+        .toList();
   }
 
   Future<Post> publish(Post post) async {
-    await Future<void>.delayed(const Duration(milliseconds: 300));
-    _posts.insert(0, post);
-    return post;
+    final res = await ApiClient.instance.dio.post(
+      ApiEndpoints.feed,
+      data: {
+        'contenu': post.contenu,
+        'lieu_libelle': post.lieuLibelle,
+        'localisation': post.localisation?.toJson(),
+        'product_id': post.productId,
+        'photos': post.photos,
+      },
+    );
+    return Post.fromJson(res.data as Map<String, dynamic>);
   }
 }

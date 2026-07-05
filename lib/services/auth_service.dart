@@ -1,65 +1,49 @@
-import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../core/network/api_client.dart';
+import '../core/network/api_endpoints.dart';
 import '../models/enums.dart';
 import '../models/user.dart';
-import 'mock/mock_data.dart';
 
-/// Gère la session utilisateur. Expose l'utilisateur courant via un
-/// [ValueNotifier] pour que l'UI se reconstruise à la connexion/déconnexion.
-///
-/// Le profil est persisté localement (survit à un rechargement de page) en
-/// attendant l'API JWT du lot L1.
+/// Session utilisateur, branchée sur le backend réel (JWT).
+/// Le jeton est persisté (localStorage sur web) pour rester connecté après un
+/// rechargement.
 class AuthService {
   AuthService._();
   static final AuthService instance = AuthService._();
 
   final ValueNotifier<User?> currentUser = ValueNotifier<User?>(null);
-  static const _kUser = 'mnet_current_user';
+  static const _kToken = 'mnet_token';
 
   bool get isLoggedIn => currentUser.value != null;
 
-  /// Recharge la session persistée (à appeler au démarrage).
+  /// Recharge la session : relit le jeton et récupère le profil depuis l'API.
   Future<void> restore() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString(_kUser);
-      if (raw != null) {
-        currentUser.value =
-            User.fromJson(jsonDecode(raw) as Map<String, dynamic>);
-      }
+      final token = prefs.getString(_kToken);
+      if (token == null) return;
+      ApiClient.instance.token = token;
+      final res = await ApiClient.instance.dio.get(ApiEndpoints.me);
+      currentUser.value =
+          User.fromJson(res.data as Map<String, dynamic>);
     } catch (_) {
-      // session illisible : on démarre déconnecté
+      await logout();
     }
   }
 
-  Future<void> _persist(User user) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_kUser, jsonEncode(user.toJson()));
-    } catch (_) {}
-  }
-
-  /// Connexion simulée : renvoie un compte de démonstration selon le rôle.
   Future<User> login({
     required String telephone,
     required String password,
-    required UserRole role,
+    UserRole? role,
   }) async {
-    await Future<void>.delayed(const Duration(milliseconds: 400));
-    final user = role == UserRole.producteur
-        ? MockData.producteur
-        : MockData.acheteur;
-    currentUser.value = user;
-    await _persist(user);
-    return user;
+    final res = await ApiClient.instance.dio.post(
+      ApiEndpoints.login,
+      data: {'telephone': telephone, 'password': password},
+    );
+    return _onAuth(res.data as Map<String, dynamic>);
   }
 
-  /// Inscription simulée (téléphone + mot de passe + rôle).
-  ///
-  /// Pour un producteur, on collecte dès l'inscription ce qu'il produit et
-  /// veut vendre ([cultures]), sa localisation et sa saisonnalité — conforme
-  /// au cahier de charge (profil producteur).
   Future<User> register({
     required String nom,
     required String telephone,
@@ -69,22 +53,31 @@ class AuthService {
     String? adresseTexte,
     String? saisonnalite,
   }) async {
-    await Future<void>.delayed(const Duration(milliseconds: 400));
-    final user = User(
-      id: 'u_${DateTime.now().microsecondsSinceEpoch}',
-      role: role,
-      nom: nom,
-      telephone: telephone,
-      cultures: cultures,
-      adresseTexte: adresseTexte,
-      saisonnalite: saisonnalite,
+    final res = await ApiClient.instance.dio.post(
+      ApiEndpoints.register,
+      data: {
+        'nom': nom,
+        'telephone': telephone,
+        'password': password,
+        'role': role.api,
+        'cultures': cultures,
+        'adresse_texte': adresseTexte,
+        'saisonnalite': saisonnalite,
+      },
     );
+    return _onAuth(res.data as Map<String, dynamic>);
+  }
+
+  Future<User> _onAuth(Map<String, dynamic> data) async {
+    final token = data['token'] as String;
+    ApiClient.instance.token = token;
+    final user = User.fromJson(data['user'] as Map<String, dynamic>);
     currentUser.value = user;
-    await _persist(user);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kToken, token);
     return user;
   }
 
-  /// Met à jour le profil de l'utilisateur connecté.
   Future<void> updateProfile({
     required String nom,
     required String telephone,
@@ -92,24 +85,23 @@ class AuthService {
     List<String>? cultures,
     String? saisonnalite,
   }) async {
-    final current = currentUser.value;
-    if (current == null) return;
-    final updated = current.copyWith(
-      nom: nom,
-      telephone: telephone,
-      adresseTexte: adresseTexte,
-      cultures: cultures,
-      saisonnalite: saisonnalite,
+    final res = await ApiClient.instance.dio.patch(
+      ApiEndpoints.me,
+      data: {
+        'nom': nom,
+        'telephone': telephone,
+        'adresse_texte': adresseTexte,
+        'saisonnalite': saisonnalite,
+        if (cultures != null) 'cultures': cultures,
+      },
     );
-    currentUser.value = updated;
-    await _persist(updated);
+    currentUser.value = User.fromJson(res.data as Map<String, dynamic>);
   }
 
   Future<void> logout() async {
     currentUser.value = null;
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(_kUser);
-    } catch (_) {}
+    ApiClient.instance.token = null;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_kToken);
   }
 }

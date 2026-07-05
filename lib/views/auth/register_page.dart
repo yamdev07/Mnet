@@ -70,17 +70,23 @@ class _RegisterPageState extends State<RegisterPage> {
     );
     if (verified != true) return;
 
-    await AuthService.instance.register(
-      nom: _nomCtrl.text.trim(),
-      telephone: _telCtrl.text.trim(),
-      password: _passCtrl.text,
-      role: _role,
-      cultures: _cultures,
-      adresseTexte:
-          _lieuCtrl.text.trim().isEmpty ? null : _lieuCtrl.text.trim(),
-      saisonnalite:
-          _saisonCtrl.text.trim().isEmpty ? null : _saisonCtrl.text.trim(),
-    );
+    try {
+      await AuthService.instance.register(
+        nom: _nomCtrl.text.trim(),
+        telephone: _telCtrl.text.trim(),
+        password: _passCtrl.text,
+        role: _role,
+        cultures: _cultures,
+        adresseTexte:
+            _lieuCtrl.text.trim().isEmpty ? null : _lieuCtrl.text.trim(),
+        saisonnalite:
+            _saisonCtrl.text.trim().isEmpty ? null : _saisonCtrl.text.trim(),
+      );
+    } catch (_) {
+      messenger.showSnackBar(const SnackBar(
+          content: Text('Inscription impossible (téléphone déjà utilisé ?).')));
+      return;
+    }
     if (navigator.canPop()) navigator.pop(true);
   }
 
