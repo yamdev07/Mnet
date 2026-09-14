@@ -65,6 +65,11 @@ class ProductService {
     return Product.fromJson(res.data as Map<String, dynamic>);
   }
 
+  Future<Product> byId(String id) async {
+    final res = await ApiClient.instance.dio.get(ApiEndpoints.product(id));
+    return Product.fromJson(res.data as Map<String, dynamic>);
+  }
+
   Future<void> delete(String id) async {
     await ApiClient.instance.dio.delete(ApiEndpoints.product(id));
   }

@@ -26,6 +26,10 @@ class ApiEndpoints {
   static String orderStatus(String id) => '/orders/$id/status';
   static const String initiatePayment = '/payments/initiate';
 
-  // Avis
+  // Avis (GET /reviews?user=<id> · POST /reviews)
   static const String reviews = '/reviews';
+
+  // Notifications
+  static const String notifications = '/notifications';
+  static const String notificationsRead = '/notifications/read';
 }

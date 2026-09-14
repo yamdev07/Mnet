@@ -4,6 +4,7 @@ import '../core/network/api_client.dart';
 import '../core/network/api_endpoints.dart';
 import '../models/enums.dart';
 import '../models/user.dart';
+import 'notification_service.dart';
 
 /// Session utilisateur, branchée sur le backend réel (JWT).
 /// Le jeton est persisté (localStorage sur web) pour rester connecté après un
@@ -27,9 +28,19 @@ class AuthService {
       final res = await ApiClient.instance.dio.get(ApiEndpoints.me);
       currentUser.value =
           User.fromJson(res.data as Map<String, dynamic>);
+      NotificationService.instance.start();
     } catch (_) {
       await logout();
     }
+  }
+
+  /// Recharge le profil depuis l'API (ex. après un avis reçu → note à jour).
+  Future<void> refreshProfile() async {
+    if (!isLoggedIn) return;
+    try {
+      final res = await ApiClient.instance.dio.get(ApiEndpoints.me);
+      currentUser.value = User.fromJson(res.data as Map<String, dynamic>);
+    } catch (_) {}
   }
 
   Future<User> login({
@@ -75,6 +86,7 @@ class AuthService {
     currentUser.value = user;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_kToken, token);
+    NotificationService.instance.start();
     return user;
   }
 
@@ -99,6 +111,7 @@ class AuthService {
   }
 
   Future<void> logout() async {
+    NotificationService.instance.stop();
     currentUser.value = null;
     ApiClient.instance.token = null;
     final prefs = await SharedPreferences.getInstance();

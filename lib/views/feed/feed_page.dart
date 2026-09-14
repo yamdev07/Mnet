@@ -3,10 +3,12 @@ import '../../core/theme/app_colors.dart';
 import '../../models/post.dart';
 import '../../services/feed_service.dart';
 import '../../services/geo_service.dart';
+import '../../services/product_service.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/mnet_logo.dart';
 import '../../widgets/notification_bell.dart';
 import '../../widgets/post_card.dart';
+import '../market/product_detail_page.dart';
 
 /// Fil d'actualité : liste des posts, chacun avec le LIEU mis en tête.
 /// Header de marque : logo Mnet + localisation + cloche de notifications.
@@ -29,6 +31,22 @@ class _FeedPageState extends State<FeedPage> {
   Future<void> _refresh() async {
     setState(() => _future = FeedService.instance.feed());
     await _future;
+  }
+
+  Future<void> _openProduct(String id) async {
+    try {
+      final product = await ProductService.instance.byId(id);
+      if (!mounted) return;
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => ProductDetailPage(product: product)),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Ce produit n\'est plus disponible.')),
+      );
+    }
   }
 
   String get _city {
@@ -78,7 +96,12 @@ class _FeedPageState extends State<FeedPage> {
             return ListView.builder(
               padding: const EdgeInsets.symmetric(vertical: 8),
               itemCount: posts.length,
-              itemBuilder: (context, i) => PostCard(post: posts[i]),
+              itemBuilder: (context, i) => PostCard(
+                post: posts[i],
+                onTap: posts[i].productId == null
+                    ? null
+                    : () => _openProduct(posts[i].productId!),
+              ),
             );
           },
         ),

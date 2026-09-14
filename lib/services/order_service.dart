@@ -1,5 +1,6 @@
 import '../core/network/api_client.dart';
 import '../core/network/api_endpoints.dart';
+import '../models/enums.dart';
 import '../models/order.dart';
 import '../models/product.dart';
 
@@ -18,6 +19,17 @@ class OrderService {
     final res = await ApiClient.instance.dio.post(
       ApiEndpoints.orders,
       data: {'product_id': product.id, 'quantite': quantite},
+    );
+    return Order.fromJson(res.data as Map<String, dynamic>);
+  }
+
+  /// Fait avancer le statut (vendeur : confirmer / livrer / annuler ;
+  /// acheteur : annuler tant que la commande est en attente). Le serveur
+  /// vérifie la transition et notifie l'autre partie.
+  Future<Order> updateStatus(String orderId, OrderStatus statut) async {
+    final res = await ApiClient.instance.dio.patch(
+      ApiEndpoints.orderStatus(orderId),
+      data: {'statut': statut.name},
     );
     return Order.fromJson(res.data as Map<String, dynamic>);
   }

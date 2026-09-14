@@ -119,7 +119,12 @@ class _MarketPageState extends State<MarketPage> {
                     message: 'Aucun produit ne correspond à votre recherche.',
                   );
                 }
-                return GridView.builder(
+                return RefreshIndicator(
+                  onRefresh: () async {
+                    _runSearch();
+                    await _future;
+                  },
+                  child: GridView.builder(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                   gridDelegate:
                       const SliverGridDelegateWithFixedCrossAxisCount(
@@ -138,6 +143,7 @@ class _MarketPageState extends State<MarketPage> {
                             ProductDetailPage(product: products[i]),
                       ),
                     ),
+                  ),
                   ),
                 );
               },

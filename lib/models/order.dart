@@ -5,6 +5,7 @@ import 'order_item.dart';
 class Order {
   final String id;
   final String acheteurId;
+  final String acheteurNom;
   final String vendeurId;
   final String vendeurNom;
   final List<OrderItem> lignes;
@@ -14,6 +15,7 @@ class Order {
   const Order({
     required this.id,
     required this.acheteurId,
+    this.acheteurNom = '',
     required this.vendeurId,
     required this.vendeurNom,
     required this.lignes,
@@ -24,9 +26,14 @@ class Order {
   double get montantTotal =>
       lignes.fold(0, (sum, l) => sum + l.sousTotal);
 
+  /// Statut final (plus aucune action possible).
+  bool get estClose =>
+      statut == OrderStatus.livree || statut == OrderStatus.annulee;
+
   factory Order.fromJson(Map<String, dynamic> json) => Order(
         id: json['id'] as String,
         acheteurId: json['acheteur_id'] as String,
+        acheteurNom: json['acheteur_nom'] as String? ?? '',
         vendeurId: json['vendeur_id'] as String,
         vendeurNom: json['vendeur_nom'] as String? ?? '',
         lignes: (json['lignes'] as List<dynamic>)
@@ -42,6 +49,7 @@ class Order {
   Map<String, dynamic> toJson() => {
         'id': id,
         'acheteur_id': acheteurId,
+        'acheteur_nom': acheteurNom,
         'vendeur_id': vendeurId,
         'vendeur_nom': vendeurNom,
         'lignes': lignes.map((e) => e.toJson()).toList(),

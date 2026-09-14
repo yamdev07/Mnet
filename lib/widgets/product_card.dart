@@ -5,6 +5,7 @@ import '../models/enums.dart';
 import '../models/product.dart';
 import '../services/geo_service.dart';
 import 'availability_badge.dart';
+import 'culture_visual.dart';
 
 /// Carte produit — visuel net : vignette dégradée, titre, prix, dispo + distance.
 class ProductCard extends StatelessWidget {
@@ -28,17 +29,23 @@ class ProductCard extends StatelessWidget {
             Container(
               height: 96,
               width: double.infinity,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [AppColors.primaryLight, Color(0xFFF0FDF4)],
+                  colors: [
+                    CultureVisual.tintFor(product.typeCulture),
+                    const Color(0xFFF8FAFC),
+                  ],
                 ),
               ),
               child: Stack(
                 children: [
-                  const Center(
-                    child: Icon(Icons.eco, size: 42, color: AppColors.primary),
+                  Center(
+                    child: Text(
+                      CultureVisual.emojiFor(product.typeCulture),
+                      style: const TextStyle(fontSize: 44, height: 1),
+                    ),
                   ),
                   Positioned(
                     top: 8,
@@ -76,6 +83,15 @@ class ProductCard extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                       fontSize: 15,
                       color: AppColors.textPrimary,
+                    ),
+                  ),
+                  Text(
+                    product.vendeurNom,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: AppColors.textSecondary,
                     ),
                   ),
                   const SizedBox(height: 4),

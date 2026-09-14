@@ -3,11 +3,16 @@ import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/agri_domain.dart';
 import '../../models/enums.dart';
+import '../../models/order.dart';
 import '../../models/product.dart';
 import '../../models/user.dart';
 import '../../services/auth_service.dart';
+import '../../services/order_service.dart';
 import '../../services/product_service.dart';
+import '../../widgets/availability_badge.dart';
+import '../../widgets/culture_visual.dart';
 import '../../widgets/empty_state.dart';
+import '../orders/orders_page.dart';
 import 'add_product_page.dart';
 
 /// Back office vendeur — interface dédiée à la filière du producteur.
@@ -22,6 +27,7 @@ class SellerProductsPage extends StatefulWidget {
 
 class _SellerProductsPageState extends State<SellerProductsPage> {
   List<Product> _products = [];
+  int _pendingOrders = 0;
   bool _loading = true;
 
   User? get _user => AuthService.instance.currentUser.value;
@@ -39,10 +45,16 @@ class _SellerProductsPageState extends State<SellerProductsPage> {
     final user = _user;
     if (user == null) return;
     setState(() => _loading = true);
-    final products = await ProductService.instance.byVendeur(user.id);
+    final results = await Future.wait([
+      ProductService.instance.byVendeur(user.id),
+      OrderService.instance.forVendeur(user.id).catchError((_) => <Order>[]),
+    ]);
     if (!mounted) return;
     setState(() {
-      _products = products;
+      _products = results[0] as List<Product>;
+      _pendingOrders = (results[1] as List<Order>)
+          .where((o) => o.statut == OrderStatus.enAttente)
+          .length;
       _loading = false;
     });
   }
@@ -131,6 +143,21 @@ class _SellerProductsPageState extends State<SellerProductsPage> {
             color: AppColors.accent,
           ),
         ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: _StatCard(
+            icon: Icons.receipt_long_outlined,
+            value: '$_pendingOrders',
+            label: 'À traiter',
+            color: _pendingOrders > 0
+                ? AppColors.danger
+                : AppColors.textSecondary,
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const OrdersPage()),
+            ).then((_) => _reload()),
+          ),
+        ),
       ],
     );
   }
@@ -179,13 +206,16 @@ class _SellerProductsPageState extends State<SellerProductsPage> {
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       child: ListTile(
-        leading: const CircleAvatar(
-          backgroundColor: AppColors.primaryLight,
-          child: Icon(Icons.eco, color: AppColors.primary),
-        ),
+        leading: CultureVisual(culture: p.typeCulture, size: 40),
         title: Text(p.titre,
             style: const TextStyle(fontWeight: FontWeight.w600)),
-        subtitle: Text('Stock : ${p.quantiteDisponible} ${p.unite.label}'),
+        subtitle: Row(
+          children: [
+            Text(
+                'Stock : ${p.quantiteDisponible.toStringAsFixed(0)} ${p.unite.label} · '),
+            AvailabilityBadge(availability: p.disponibilite),
+          ],
+        ),
         trailing: Text(
           Formatters.pricePerUnit(p.prix, p.unite.label),
           style: const TextStyle(
@@ -266,39 +296,50 @@ class _StatCard extends StatelessWidget {
   final String value;
   final String label;
   final Color color;
+  final VoidCallback? onTap;
 
   const _StatCard({
     required this.icon,
     required this.value,
     required this.label,
     required this.color,
+    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
+    return Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        onTap: onTap,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, color: color, size: 24),
-          const SizedBox(height: 10),
-          Text(
-            value,
-            style: TextStyle(
-                fontSize: 24, fontWeight: FontWeight.w800, color: color),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: AppColors.border),
           ),
-          Text(
-            label,
-            style: const TextStyle(
-                color: AppColors.textSecondary, fontSize: 13),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(icon, color: color, size: 22),
+              const SizedBox(height: 10),
+              Text(
+                value,
+                style: TextStyle(
+                    fontSize: 22, fontWeight: FontWeight.w800, color: color),
+              ),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                    color: AppColors.textSecondary, fontSize: 12),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

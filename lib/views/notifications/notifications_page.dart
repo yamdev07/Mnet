@@ -20,7 +20,8 @@ class _NotificationsPageState extends State<NotificationsPage> {
     super.initState();
     // Marque comme lu après le premier rendu.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      NotificationService.instance.markAllRead();
+      NotificationService.instance.refresh().then((_) =>
+          NotificationService.instance.markAllRead());
     });
   }
 
@@ -28,6 +29,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
         'offre' => Icons.local_offer_outlined,
         'commande' => Icons.receipt_long_outlined,
         'livraison' => Icons.local_shipping_outlined,
+        'avis' => Icons.star_outline,
         _ => Icons.notifications_none,
       };
 
