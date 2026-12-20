@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../widgets/content_width.dart';
 import '../../core/theme/app_colors.dart';
 import '../../models/user.dart';
 import '../../services/auth_service.dart';
@@ -69,7 +70,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Modifier le profil')),
-      body: ListView(
+      body: ContentWidth(
+        maxWidth: 480,
+        child: ListView(
         padding: const EdgeInsets.all(20),
         children: [
           Center(
@@ -164,6 +167,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
             label: const Text('Enregistrer'),
           ),
         ],
+      ),
       ),
     );
   }

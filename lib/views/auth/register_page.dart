@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../widgets/content_width.dart';
 import '../../core/theme/app_colors.dart';
 import '../../models/enums.dart';
 import '../../services/auth_service.dart';
@@ -95,7 +96,9 @@ class _RegisterPageState extends State<RegisterPage> {
     final isProducteur = _role == UserRole.producteur;
     return Scaffold(
       appBar: AppBar(title: const Text('Créer un compte')),
-      body: ListView(
+      body: ContentWidth(
+        maxWidth: 480,
+        child: ListView(
         padding: const EdgeInsets.all(24),
         children: [
           SegmentedButton<UserRole>(
@@ -140,6 +143,7 @@ class _RegisterPageState extends State<RegisterPage> {
             child: const Text('Continuer'),
           ),
         ],
+      ),
       ),
     );
   }

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import '../core/theme/app_colors.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
-/// Visuel léger d'une culture : emoji + teinte de fond, en attendant les
-/// photos (upload en lot L2). Aucun asset à embarquer.
+/// Visuel d'une culture : icône dessinée + teinte de fond, en attendant les
+/// photos (upload en lot L2). Aucun asset à embarquer, aucun emoji : le rendu
+/// reste cohérent d'un appareil à l'autre.
 class CultureVisual extends StatelessWidget {
   final String culture;
   final double size;
@@ -15,38 +16,61 @@ class CultureVisual extends StatelessWidget {
     this.borderRadius,
   });
 
-  static const Map<String, String> _emojis = {
-    'tomate': '🍅', 'piment': '🌶️', 'oignon': '🧅', 'carotte': '🥕',
-    'gombo': '🫑', 'salade': '🥬', 'ananas': '🍍', 'mangue': '🥭',
-    'banane': '🍌', 'papaye': '🍈', 'orange': '🍊', 'maïs': '🌽',
-    'mais': '🌽', 'riz': '🍚', 'manioc': '🍠', 'igname': '🍠', 'soja': '🫘',
-    'haricot': '🫘', 'poulet': '🐔', 'œufs': '🥚', 'oeufs': '🥚',
-    'poisson': '🐟', 'miel': '🍯', 'avocat': '🥑', 'arachide': '🥜',
-    'pastèque': '🍉', 'citron': '🍋', 'coco': '🥥', 'noix de coco': '🥥',
-    'lait': '🥛', 'fromage': '🧀', 'bœuf': '🐄', 'mouton': '🐑',
-    'chèvre': '🐐', 'porc': '🐖', 'aubergine': '🍆', 'concombre': '🥒',
-    'pomme de terre': '🥔', 'patate': '🍠', 'cacao': '🍫', 'café': '☕',
-  };
-
-  static const List<Color> _tints = [
-    Color(0xFFDCFCE7), Color(0xFFFEF3C7), Color(0xFFFEE2E2), Color(0xFFDBEAFE),
-    Color(0xFFF3E8FF), Color(0xFFFFEDD5), Color(0xFFCCFBF1), Color(0xFFFCE7F3),
+  /// Familles de cultures → icône + couleur. L'ordre compte : on retient la
+  /// première famille dont un mot-clé apparaît dans le libellé.
+  static const List<_Family> _families = [
+    _Family(['piment', 'poivron'], FontAwesomeIcons.pepperHot, Color(0xFFDC2626)),
+    _Family(['carotte', 'igname', 'manioc', 'patate', 'pomme de terre', 'tubercule', 'gari', 'taro'],
+        FontAwesomeIcons.carrot, Color(0xFFEA580C)),
+    _Family(['salade', 'laitue', 'gombo', 'epinard', 'épinard', 'chou', 'feuille', 'legume-feuille'],
+        FontAwesomeIcons.leaf, Color(0xFF15803D)),
+    _Family(['orange', 'citron', 'agrume', 'mandarine', 'pamplemousse'],
+        FontAwesomeIcons.lemon, Color(0xFFCA8A04)),
+    _Family(['riz', 'rice'], FontAwesomeIcons.bowlRice, Color(0xFF78716C)),
+    _Family(['mais', 'maïs', 'ble', 'blé', 'soja', 'haricot', 'niebe', 'niébé',
+      'sorgho', 'mil', 'cereale', 'céréale', 'arachide', 'sesame', 'sésame'],
+        FontAwesomeIcons.wheatAwn, Color(0xFFB45309)),
+    _Family(['oeuf', 'œuf', 'oeufs', 'œufs'], FontAwesomeIcons.egg, Color(0xFFD97706)),
+    _Family(['poulet', 'volaille', 'pintade', 'canard', 'dinde'],
+        FontAwesomeIcons.drumstickBite, Color(0xFF92400E)),
+    _Family(['poisson', 'tilapia', 'silure'], FontAwesomeIcons.fish, Color(0xFF0891B2)),
+    _Family(['crevette', 'gambas'], FontAwesomeIcons.shrimp, Color(0xFFDB2777)),
+    _Family(['boeuf', 'bœuf', 'mouton', 'chevre', 'chèvre', 'porc', 'betail', 'bétail', 'viande'],
+        FontAwesomeIcons.cow, Color(0xFF7C2D12)),
+    _Family(['miel'], FontAwesomeIcons.jar, Color(0xFFD97706)),
+    _Family(['lait', 'yaourt'], FontAwesomeIcons.bottleWater, Color(0xFF0284C7)),
+    _Family(['fromage'], FontAwesomeIcons.cheese, Color(0xFFCA8A04)),
+    _Family(['cafe', 'café'], FontAwesomeIcons.mugHot, Color(0xFF78350F)),
+    _Family(['cacao', 'noix', 'coco', 'karite', 'karité'],
+        FontAwesomeIcons.seedling, Color(0xFF166534)),
+    _Family(['tomate', 'ananas', 'mangue', 'papaye', 'pasteque', 'pastèque',
+      'avocat', 'goyave', 'banane', 'plantain', 'fruit', 'oignon', 'aubergine',
+      'concombre', 'courge'], FontAwesomeIcons.appleWhole, Color(0xFFDC2626)),
   ];
 
-  static String emojiFor(String culture) {
+  static _Family _match(String culture) {
     final c = culture.trim().toLowerCase();
-    if (_emojis.containsKey(c)) return _emojis[c]!;
-    for (final e in _emojis.entries) {
-      if (c.contains(e.key)) return e.value;
+    if (c.isEmpty) return _fallback;
+    for (final f in _families) {
+      for (final key in f.keys) {
+        if (c.contains(key)) return f;
+      }
     }
-    return '🌱';
+    return _fallback;
   }
 
-  static Color tintFor(String culture) {
-    final c = culture.trim().toLowerCase();
-    if (c.isEmpty) return AppColors.primaryLight;
-    return _tints[c.codeUnits.fold(0, (a, b) => a + b) % _tints.length];
-  }
+  static const _Family _fallback =
+      _Family([], FontAwesomeIcons.seedling, Color(0xFF16A34A));
+
+  /// Icône représentant la culture (jamais un emoji).
+  static FaIconData iconFor(String culture) => _match(culture).icon;
+
+  /// Couleur d'accent de la culture (icône, texte).
+  static Color colorFor(String culture) => _match(culture).color;
+
+  /// Fond doux dérivé de la couleur d'accent.
+  static Color tintFor(String culture) =>
+      Color.alphaBlend(_match(culture).color.withOpacity(0.14), Colors.white);
 
   @override
   Widget build(BuildContext context) {
@@ -58,10 +82,18 @@ class CultureVisual extends StatelessWidget {
         color: tintFor(culture),
         borderRadius: borderRadius ?? BorderRadius.circular(size / 2),
       ),
-      child: Text(
-        emojiFor(culture),
-        style: TextStyle(fontSize: size * 0.5, height: 1),
+      child: FaIcon(
+        iconFor(culture),
+        size: size * 0.44,
+        color: colorFor(culture),
       ),
     );
   }
+}
+
+class _Family {
+  final List<String> keys;
+  final FaIconData icon;
+  final Color color;
+  const _Family(this.keys, this.icon, this.color);
 }

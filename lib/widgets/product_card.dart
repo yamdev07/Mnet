@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../core/theme/app_colors.dart';
 import '../core/utils/formatters.dart';
 import '../models/enums.dart';
@@ -42,9 +43,10 @@ class ProductCard extends StatelessWidget {
               child: Stack(
                 children: [
                   Center(
-                    child: Text(
-                      CultureVisual.emojiFor(product.typeCulture),
-                      style: const TextStyle(fontSize: 44, height: 1),
+                    child: FaIcon(
+                      CultureVisual.iconFor(product.typeCulture),
+                      size: 38,
+                      color: CultureVisual.colorFor(product.typeCulture),
                     ),
                   ),
                   Positioned(

@@ -53,6 +53,7 @@ dependencies:
   # Backend (backend_server/) : base SQLite + JWT (HMAC-SHA256).
   sqlite3: ^2.4.0
   crypto: ^3.0.3
+  font_awesome_flutter: ^11.0.0
 
 dev_dependencies:
   flutter_test:

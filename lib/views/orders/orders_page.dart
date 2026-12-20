@@ -8,6 +8,7 @@ import '../../services/auth_service.dart';
 import '../../services/notification_service.dart';
 import '../../services/order_service.dart';
 import '../../services/review_service.dart';
+import '../../widgets/content_width.dart';
 import '../../widgets/culture_visual.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/login_prompt.dart';
@@ -156,8 +157,9 @@ class _OrdersListState extends State<_OrdersList> {
               if (a.estClose != b.estClose) return a.estClose ? 1 : -1;
               return b.createdAt.compareTo(a.createdAt);
             });
-          return ListView.separated(
-            padding: const EdgeInsets.all(12),
+          return ContentWidth(
+            child: ListView.separated(
+            padding: const EdgeInsets.all(14),
             itemCount: sorted.length,
             separatorBuilder: (_, __) => const SizedBox(height: 10),
             itemBuilder: (context, i) => _OrderCard(
@@ -167,7 +169,7 @@ class _OrdersListState extends State<_OrdersList> {
               onCancel: () => _confirmCancel(sorted[i]),
               onReview: () => _review(sorted[i]),
             ),
-          );
+          ));
         },
       ),
     );

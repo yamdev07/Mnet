@@ -132,9 +132,42 @@ void _migrate() {
 
 Future<void> _route(HttpRequest req) async {
   final path = req.uri.path;
+  // CORS : l'app peut être servie depuis une autre origine (flutter run -d
+  // chrome) ; on autorise tout en dev, y compris le preflight OPTIONS.
+  final res = req.response;
+  res.headers.set('Access-Control-Allow-Origin', '*');
+  res.headers.set('Access-Control-Allow-Methods',
+      'GET, POST, PATCH, PUT, DELETE, OPTIONS');
+  res.headers.set('Access-Control-Allow-Headers',
+      'Content-Type, Authorization');
+  if (req.method == 'OPTIONS') {
+    res.statusCode = HttpStatus.noContent;
+    await res.close();
+    return;
+  }
   if (path == '/ws') return _handleWs(req);
   if (path.startsWith('/api/')) return _api(req);
+  if (path == '/mnet.apk') return _apk(req);
   return _static(req);
+}
+
+/// Téléchargement de l'APK Android (build/app/outputs/flutter-apk/) depuis le
+/// téléphone : http://<ip-du-pc>:<port>/mnet.apk
+Future<void> _apk(HttpRequest req) async {
+  final file = File('build/app/outputs/flutter-apk/app-release.apk');
+  final res = req.response;
+  if (!file.existsSync()) {
+    res.statusCode = HttpStatus.notFound;
+    res.write('APK absent : lancez `flutter build apk --release`.');
+    await res.close();
+    return;
+  }
+  res.headers.contentType =
+      ContentType('application', 'vnd.android.package-archive');
+  res.headers.set('Content-Disposition', 'attachment; filename="mnet.apk"');
+  res.headers.contentLength = file.lengthSync();
+  await res.addStream(file.openRead());
+  await res.close();
 }
 
 Future<void> _api(HttpRequest req) async {

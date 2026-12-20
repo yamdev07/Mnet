@@ -10,6 +10,7 @@ import '../../services/auth_service.dart';
 import '../../services/order_service.dart';
 import '../../services/product_service.dart';
 import '../../widgets/availability_badge.dart';
+import '../../widgets/content_width.dart';
 import '../../widgets/culture_visual.dart';
 import '../../widgets/empty_state.dart';
 import '../orders/orders_page.dart';
@@ -91,7 +92,8 @@ class _SellerProductsPageState extends State<SellerProductsPage> {
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(
               onRefresh: _reload,
-              child: ListView(
+              child: ContentWidth(
+                child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
                 children: [
                   _DomainHeader(domains: _domains),
@@ -119,6 +121,7 @@ class _SellerProductsPageState extends State<SellerProductsPage> {
                     ..._products.map(_productTile),
                 ],
               ),
+            ),
             ),
     );
   }

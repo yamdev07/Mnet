@@ -3,6 +3,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/app_notification.dart';
 import '../../services/notification_service.dart';
+import '../../widgets/content_width.dart';
 import '../../widgets/empty_state.dart';
 
 /// Liste des notifications (nouvelles offres, commandes, livraisons).
@@ -46,8 +47,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
               message: 'Aucune notification pour le moment.',
             );
           }
-          return ListView.separated(
-            padding: const EdgeInsets.all(12),
+          return ContentWidth(
+            child: ListView.separated(
+            padding: const EdgeInsets.all(14),
             itemCount: items.length,
             separatorBuilder: (_, __) => const SizedBox(height: 8),
             itemBuilder: (context, i) {
@@ -64,7 +66,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                   ),
                   subtitle: Text(n.message),
                   trailing: Text(
-                    Formatters.shortDate(n.createdAt),
+                    Formatters.relativeTime(n.createdAt),
                     style: const TextStyle(
                         fontSize: 12, color: AppColors.textFaint),
                   ),
@@ -72,7 +74,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                 ),
               );
             },
-          );
+          ));
         },
       ),
     );

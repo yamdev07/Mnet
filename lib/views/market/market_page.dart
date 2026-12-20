@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../core/theme/app_colors.dart';
 import '../../models/product.dart';
 import '../../services/product_service.dart';
+import '../../widgets/content_width.dart';
+import '../../widgets/culture_visual.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/notification_bell.dart';
 import '../../widgets/product_card.dart';
@@ -53,58 +56,79 @@ class _MarketPageState extends State<MarketPage> {
       ),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-            child: TextField(
-              controller: _searchCtrl,
-              onChanged: (_) => _runSearch(),
-              decoration: const InputDecoration(
-                hintText: 'Rechercher un produit, une culture…',
-                prefixIcon: Icon(Icons.search, color: AppColors.textFaint),
+          ContentWidth(
+            maxWidth: 900,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+              child: TextField(
+                controller: _searchCtrl,
+                onChanged: (_) => _runSearch(),
+                decoration: InputDecoration(
+                  hintText: 'Rechercher un produit, une culture…',
+                  prefixIcon:
+                      const Icon(Icons.search, color: AppColors.textFaint),
+                  suffixIcon: _searchCtrl.text.isEmpty
+                      ? null
+                      : IconButton(
+                          icon: const Icon(Icons.close, size: 18),
+                          onPressed: () {
+                            _searchCtrl.clear();
+                            _runSearch();
+                          },
+                        ),
+                ),
               ),
             ),
           ),
           SizedBox(
             height: 40,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              children: [
-                FilterChip(
-                  label: const Text('Disponibles'),
-                  selected: _disponibleUniquement,
-                  showCheckmark: false,
-                  avatar: Icon(
-                    Icons.check_circle_outline,
-                    size: 18,
-                    color: _disponibleUniquement
-                        ? AppColors.primaryDark
-                        : AppColors.textSecondary,
-                  ),
-                  selectedColor: AppColors.primaryLight,
-                  onSelected: (v) {
-                    _disponibleUniquement = v;
-                    _runSearch();
-                  },
-                ),
-                const SizedBox(width: 8),
-                for (final c in cultures) ...[
+            child: ContentWidth(
+              maxWidth: 900,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                children: [
                   FilterChip(
-                    label: Text(c),
-                    selected: _culture == c,
+                    label: const Text('Disponibles'),
+                    selected: _disponibleUniquement,
                     showCheckmark: false,
+                    avatar: Icon(
+                      Icons.check_circle_outline,
+                      size: 18,
+                      color: _disponibleUniquement
+                          ? AppColors.primaryDark
+                          : AppColors.textSecondary,
+                    ),
                     selectedColor: AppColors.primaryLight,
                     onSelected: (v) {
-                      _culture = v ? c : null;
+                      _disponibleUniquement = v;
                       _runSearch();
                     },
                   ),
                   const SizedBox(width: 8),
+                  for (final c in cultures) ...[
+                    FilterChip(
+                      label: Text(c),
+                      selected: _culture == c,
+                      showCheckmark: false,
+                      avatar: FaIcon(
+                        CultureVisual.iconFor(c),
+                        size: 13,
+                        color: CultureVisual.colorFor(c),
+                      ),
+                      selectedColor: AppColors.primaryLight,
+                      onSelected: (v) {
+                        _culture = v ? c : null;
+                        _runSearch();
+                      },
+                    ),
+                    const SizedBox(width: 8),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           Expanded(
             child: FutureBuilder<List<Product>>(
               future: _future,
@@ -124,26 +148,36 @@ class _MarketPageState extends State<MarketPage> {
                     _runSearch();
                     await _future;
                   },
-                  child: GridView.builder(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                  gridDelegate:
-                      const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    childAspectRatio: 0.70,
-                    crossAxisSpacing: 12,
-                    mainAxisSpacing: 12,
-                  ),
-                  itemCount: products.length,
-                  itemBuilder: (context, i) => ProductCard(
-                    product: products[i],
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) =>
-                            ProductDetailPage(product: products[i]),
-                      ),
+                  child: ContentWidth(
+                    maxWidth: 900,
+                    // La grille s'élargit avec l'écran plutôt que d'étirer
+                    // les cartes : 2 colonnes sur mobile, jusqu'à 4 au large.
+                    child: LayoutBuilder(
+                      builder: (context, c) {
+                        final colonnes = (c.maxWidth / 210).floor().clamp(2, 4);
+                        return GridView.builder(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+                          gridDelegate:
+                              SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: colonnes,
+                            childAspectRatio: 0.72,
+                            crossAxisSpacing: 12,
+                            mainAxisSpacing: 12,
+                          ),
+                          itemCount: products.length,
+                          itemBuilder: (context, i) => ProductCard(
+                            product: products[i],
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    ProductDetailPage(product: products[i]),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
                     ),
-                  ),
                   ),
                 );
               },

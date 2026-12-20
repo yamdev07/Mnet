@@ -1,9 +1,12 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+import '../config/app_config.dart';
 
 /// Client HTTP unique vers le backend Mnet.
 ///
-/// L'URL de base est déduite de l'origine de la page (web) : l'app est servie
-/// par le backend lui-même, donc l'API est sur le même hôte (`/api/v1`).
+/// Sur le web, l'URL de base est déduite de l'origine de la page (l'app est
+/// servie par le backend lui-même, donc l'API est sur le même hôte). En natif
+/// (Android/iOS), on utilise [AppConfig.apiBaseUrl].
 /// Le jeton JWT est ajouté automatiquement à chaque requête.
 class ApiClient {
   ApiClient._() {
@@ -25,6 +28,7 @@ class ApiClient {
   String? token;
 
   static String _baseUrl() {
+    if (!kIsWeb || AppConfig.hasExplicitHost) return AppConfig.apiBaseUrl;
     final b = Uri.base;
     final port = b.hasPort ? b.port : (b.scheme == 'https' ? 443 : 80);
     return '${b.scheme}://${b.host}:$port/api/v1';

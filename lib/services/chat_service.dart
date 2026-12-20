@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
+import '../core/config/app_config.dart';
 import '../models/chat_message.dart';
 
 /// Chat public en temps réel (ambiance marché, 24h).
@@ -20,8 +21,9 @@ class ChatService {
   WebSocketChannel? _channel;
   bool _connecting = false;
 
-  /// Construit l'URL du relais à partir de l'origine de la page (web).
+  /// URL du relais : origine de la page (web) ou AppConfig.wsUrl (natif).
   String get _wsUrl {
+    if (!kIsWeb || AppConfig.hasExplicitHost) return AppConfig.wsUrl;
     final base = Uri.base;
     final scheme = base.scheme == 'https' ? 'wss' : 'ws';
     final port = base.hasPort ? base.port : (scheme == 'wss' ? 443 : 80);

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/auth_guard.dart';
@@ -10,6 +11,7 @@ import '../../services/geo_service.dart';
 import '../../services/order_service.dart';
 import '../../services/review_service.dart';
 import '../../widgets/availability_badge.dart';
+import '../../widgets/content_width.dart';
 import '../../widgets/culture_visual.dart';
 import '../../widgets/rating_stars.dart';
 import '../chat/chat_page.dart';
@@ -73,8 +75,9 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     final distance = GeoService.instance.distanceKm(product.localisation);
     return Scaffold(
       appBar: AppBar(title: Text(product.titre)),
-      body: ListView(
-        padding: const EdgeInsets.only(bottom: 24),
+      body: ContentWidth(
+        child: ListView(
+        padding: const EdgeInsets.only(bottom: 28),
         children: [
           Container(
             height: 200,
@@ -89,9 +92,10 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
               ),
             ),
             child: Center(
-              child: Text(
-                CultureVisual.emojiFor(product.typeCulture),
-                style: const TextStyle(fontSize: 96, height: 1),
+              child: FaIcon(
+                CultureVisual.iconFor(product.typeCulture),
+                size: 76,
+                color: CultureVisual.colorFor(product.typeCulture),
               ),
             ),
           ),
@@ -218,6 +222,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
             ),
           ),
         ],
+      ),
       ),
     );
   }
