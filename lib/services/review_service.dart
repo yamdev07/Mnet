@@ -1,28 +1,38 @@
+import '../core/network/api_client.dart';
+import '../core/network/api_endpoints.dart';
 import '../models/review.dart';
-import 'mock/mock_data.dart';
 
-/// Avis et notation des vendeurs/acheteurs.
-/// Branchera `POST /reviews` et `GET /users/:id/reviews` en lot L5.
+/// Avis et notation, branchés sur le backend réel (`/reviews`).
+/// Le serveur recalcule la note moyenne de la cible à chaque nouvel avis.
 class ReviewService {
   ReviewService._();
   static final ReviewService instance = ReviewService._();
 
-  final List<Review> _reviews = [...MockData.reviews];
-
   Future<List<Review>> forUser(String userId) async {
-    await Future<void>.delayed(const Duration(milliseconds: 200));
-    return _reviews.where((r) => r.cibleId == userId).toList();
+    final res = await ApiClient.instance.dio.get(
+      ApiEndpoints.reviews,
+      queryParameters: {'user': userId},
+    );
+    return (res.data['reviews'] as List)
+        .map((e) => Review.fromJson(e as Map<String, dynamic>))
+        .toList();
   }
 
-  Future<double> averageFor(String userId) async {
-    final list = await forUser(userId);
-    if (list.isEmpty) return 0;
-    final total = list.fold<int>(0, (sum, r) => sum + r.note);
-    return total / list.length;
-  }
-
-  Future<Review> add(Review review) async {
-    _reviews.insert(0, review);
-    return review;
+  Future<Review> add({
+    required String cibleId,
+    required int note,
+    String commentaire = '',
+    String? orderId,
+  }) async {
+    final res = await ApiClient.instance.dio.post(
+      ApiEndpoints.reviews,
+      data: {
+        'cible_id': cibleId,
+        'note': note,
+        'commentaire': commentaire,
+        'order_id': orderId,
+      },
+    );
+    return Review.fromJson(res.data as Map<String, dynamic>);
   }
 }

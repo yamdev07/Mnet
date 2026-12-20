@@ -5,6 +5,7 @@ import '../../models/product.dart';
 import '../../models/post.dart';
 import '../../models/chat_message.dart';
 import '../../models/review.dart';
+import '../../models/app_notification.dart';
 
 /// Jeu de données simulées pour faire tourner l'app sans backend.
 /// Coordonnées autour de Cotonou / Bohicon (Bénin).
@@ -18,7 +19,7 @@ class MockData {
   static const porto = GeoPoint(
       latitude: 6.4969, longitude: 2.6289, label: 'Porto-Novo');
 
-  static final producteur = User(
+  static const producteur = User(
     id: 'u_prod_1',
     role: UserRole.producteur,
     nom: 'Ferme Awa',
@@ -31,7 +32,7 @@ class MockData {
     verifie: true,
   );
 
-  static final acheteur = User(
+  static const acheteur = User(
     id: 'u_ach_1',
     role: UserRole.acheteur,
     nom: 'Restaurant Le Baobab',
@@ -57,7 +58,7 @@ class MockData {
   ];
 
   static final List<Product> products = [
-    Product(
+    const Product(
       id: 'p1',
       vendeurId: 'u_prod_1',
       vendeurNom: 'Ferme Awa',
@@ -70,7 +71,7 @@ class MockData {
       localisation: MockData.bohicon,
       saisonnalite: 'Nov - Mars',
     ),
-    Product(
+    const Product(
       id: 'p2',
       vendeurId: 'u_prod_1',
       vendeurNom: 'Ferme Awa',
@@ -81,7 +82,7 @@ class MockData {
       quantiteDisponible: 30,
       localisation: MockData.bohicon,
     ),
-    Product(
+    const Product(
       id: 'p3',
       vendeurId: 'u_prod_2',
       vendeurNom: 'Coopérative Yovo',
@@ -93,7 +94,7 @@ class MockData {
       localisation: MockData.porto,
       disponibilite: Availability.disponible,
     ),
-    Product(
+    const Product(
       id: 'p4',
       vendeurId: 'u_prod_2',
       vendeurNom: 'Coopérative Yovo',
@@ -159,6 +160,34 @@ class MockData {
       note: 5,
       commentaire: 'Produits toujours frais, livraison à l\'heure.',
       createdAt: DateTime(2026, 6, 20),
+    ),
+  ];
+
+  static final List<AppNotification> notifications = [
+    AppNotification(
+      id: 'n1',
+      userId: 'u_ach_1',
+      type: 'offre',
+      titre: 'Nouvelle offre près de vous',
+      message: 'Ferme Awa a publié des tomates fraîches à Bohicon.',
+      createdAt: DateTime(2026, 7, 4, 8, 35),
+    ),
+    AppNotification(
+      id: 'n2',
+      userId: 'u_ach_1',
+      type: 'commande',
+      titre: 'Commande confirmée',
+      message: 'Votre commande d\'ananas a été confirmée par le vendeur.',
+      createdAt: DateTime(2026, 7, 3, 18, 0),
+    ),
+    AppNotification(
+      id: 'n3',
+      userId: 'u_ach_1',
+      type: 'livraison',
+      titre: 'Rappel de livraison',
+      message: 'Livraison prévue demain matin entre 8h et 10h.',
+      lu: true,
+      createdAt: DateTime(2026, 7, 2, 12, 0),
     ),
   ];
 }

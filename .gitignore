@@ -41,3 +41,8 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+backend_server/sqlite3.dll
+backend_server/*.db
+backend_server/*.db-shm
+backend_server/*.db-wal
+backend_server/data.json
