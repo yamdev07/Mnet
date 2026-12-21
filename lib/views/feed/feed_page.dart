@@ -276,7 +276,11 @@ class _Hero extends StatelessWidget {
               gradient: const LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Color(0xFF15803D), Color(0xFF16A34A), Color(0xFF4ADE80)],
+                colors: [
+                  AppColors.primaryDark,
+                  AppColors.primary,
+                  Color(0xFF65966A),
+                ],
               ),
               borderRadius: BorderRadius.circular(26),
               boxShadow: [

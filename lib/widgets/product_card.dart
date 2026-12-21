@@ -28,7 +28,7 @@ class ProductCard extends StatelessWidget {
           children: [
             // Vignette
             Container(
-              height: 96,
+              height: 112,
               width: double.infinity,
               decoration: BoxDecoration(
                 gradient: LinearGradient(
@@ -36,7 +36,7 @@ class ProductCard extends StatelessWidget {
                   end: Alignment.bottomRight,
                   colors: [
                     CultureVisual.tintFor(product.typeCulture),
-                    const Color(0xFFF8FAFC),
+                    const Color(0xFFF8F7F1),
                   ],
                 ),
               ),
